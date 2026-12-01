@@ -1516,13 +1516,15 @@ button:focus-visible,select:focus-visible,input:focus-visible { outline:3px soli
 .fluid-item.morphing { z-index:9; }
 .fluid-item.open { z-index:10; }
 .fluid-shell,.fluid-item.open .fluid-shell {
-  transition:none;
-  background:color-mix(in srgb,var(--surface) var(--morph-surface,0%),var(--soft));
+  transition:none; left:0;
+  background:color-mix(in srgb,var(--surface) var(--morph-surface,0%),var(--morph-base,var(--soft)));
+  border-color:color-mix(in srgb,var(--line) var(--morph-surface,0%),var(--morph-border,var(--line)));
   box-shadow:0 calc(24px * var(--morph-p,0)) calc(64px * var(--morph-p,0)) rgb(7 26 38 / calc(.2 * var(--morph-p,0))),0 calc(4px * var(--morph-p,0)) calc(14px * var(--morph-p,0)) rgb(7 26 38 / calc(.07 * var(--morph-p,0)));
 }
 .fluid-content,.open .fluid-content { transition:none; }
 .fluid-trigger .chevron { transition:none; transform:rotate(calc(180deg * var(--morph-p,0))); }
-.morphing .fluid-shell { will-change:width,height,left,border-radius; }
+.morphing .fluid-shell { will-change:transform; }
+.morphing .fluid-content { will-change:transform,opacity; }
 
 </style>
 <style>
@@ -1544,10 +1546,10 @@ body,button,input,select { font-family:var(--ui-font); }
 .fluid-trigger .chevron { margin-left:auto; }
 .current-badge { border-radius:20px; background:var(--tint); color:var(--accent-text); font-size:11px; padding:3px 7px; white-space:nowrap; margin-left:4px; }
 .current-badge[hidden] { display:none; }
-.fluid-item.is-current:not(.open) .fluid-shell { border-color:var(--accent-border); background:var(--tint); }
+.fluid-item.is-current .fluid-shell { --morph-base:var(--tint); }
 .fluid-item.is-current:not(.open) .fluid-trigger { color:var(--accent-text); }
-.fluid-item:not(.open):hover .fluid-shell { border-color:var(--accent-border); }
-.fluid-item.open .fluid-shell { border-color:var(--line); }
+@media (hover:hover) { .fluid-item:hover .fluid-shell { --morph-border:var(--accent-border); } }
+.fluid-item.is-current .fluid-shell { --morph-border:var(--accent-border); }
 .fluid-content { padding-top:9px; }
 .fluid-content p { margin:4px 0 18px; }
 #scopeHint { display:none; }
@@ -1869,6 +1871,91 @@ body { isolation: isolate; }
 #correctionInput { width:100%; min-height:46px; font:inherit; font-size:20px; background:var(--soft); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:10px; }
 #correctionResult { flex-shrink:0; margin:8px 0 0; color:var(--accent-text); font-size:13px; line-height:1.5; }
 #correctionResult:empty { display:none; }
+#unitCompleteDialog {
+  box-sizing: border-box;
+  width: min(376px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: clamp(20px, 5vw, 30px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 2px solid var(--line);
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 20px 62px rgb(var(--shadow-float) / 28%);
+  text-align: center;
+}
+#unitCompleteDialog[open] {
+  animation: modalIn .28s cubic-bezier(.2, .9, .3, 1) both;
+}
+#unitCompleteDialog::backdrop {
+  background: rgb(25 32 40 / 55%);
+  backdrop-filter: blur(3px);
+  animation: maskIn .18s ease-out both;
+}
+.unit-complete-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  margin: 0 auto 16px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--tint);
+}
+.unit-complete-portrait::before,
+.unit-complete-portrait::after {
+  content: '';
+  position: absolute;
+  background: var(--accent-text);
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+}
+.unit-complete-portrait::before {
+  top: 16px;
+  right: 8px;
+  width: 15px;
+  height: 15px;
+}
+.unit-complete-portrait::after {
+  bottom: 23px;
+  left: 11px;
+  width: 9px;
+  height: 9px;
+  opacity: .62;
+}
+#unitCompleteMascot {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+#unitCompleteMascot:not([src]) { visibility: hidden; }
+#unitCompleteTitle {
+  margin: 0;
+  color: var(--ink);
+  font: 400 clamp(24px, 5vw, 29px) / 1.25 'HappyStudy', var(--ui-font);
+}
+#unitCompleteDetails {
+  margin: 8px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#unitCompleteClose {
+  min-width: min(100%, 132px);
+  min-height: 44px;
+}
+@media (max-height: 420px) {
+  .unit-complete-portrait { width: 84px; height: 84px; margin-bottom: 12px; }
+  #unitCompleteMascot { width: 68px; height: 68px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #unitCompleteDialog[open], #unitCompleteDialog::backdrop { animation: none; }
+}
 #learningDialog { width:min(720px,calc(100% - 24px)); max-height:88dvh; margin:auto; padding:24px; border:2px solid var(--line); border-radius:22px; background:var(--surface); color:var(--ink); box-shadow:0 20px 80px #10152040; overscroll-behavior:contain; }
 #learningDialog::backdrop { background:rgb(25 32 40 / 55%); }
 .archive-header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
@@ -2073,6 +2160,7 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
 .unit-chip { white-space: normal; }
 
 #statsCard .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#statsCard .stats.scope-complete { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #statsCard .stat { min-width: 0; }
 #statsCard .stat-value, #statsCard .stat-label { overflow-wrap: anywhere; }
 #statsCard .toolbar { flex-wrap: wrap; }
@@ -2107,6 +2195,7 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
 @container answer-stats (max-width: 250px) {
   #statsCard .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #statsCard .stat-round { grid-column: span 2; }
+  #statsCard .stats.scope-complete { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
 <style>
@@ -2114,6 +2203,22 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
   white-space: nowrap;
   color: var(--accent-text);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#unitProgress:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.unit-progress-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--accent-text);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .practice-complete { text-align: center; padding: 24px 0; }
@@ -2262,7 +2367,7 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
       <span class="stat-label">正确率</span>
       <span class="stat-value" id="stRate">—</span>
     </div>
-    <div class="stat stat-round">
+    <div class="stat stat-round" id="roundProgressStat">
       <span class="stat-label">本轮进度</span>
       <span class="stat-value" id="stRound">0/10</span>
     </div>
@@ -2310,16 +2415,24 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
   </div>
 <div class="learning-strip"><span>今日已练<strong id="todayCount">0</strong></span><span>独立答对率<strong id="todayIndependent">—</strong></span><button class="chip" type="button" id="dueButton">今日待复习 <span id="dueCount">0</span></button><button class="chip" type="button" id="archiveButton">学习档案</button></div><p class="learning-notice" id="learningNotice" role="status"></p></div>
 
-<section class="card" id="modeCard" aria-label="模式与设置"><div class="mode-heading"><h2 class="section-caption">模式与设置</h2><span class="scope-hint" id="currentScope" role="status"></span><span class="scope-hint" id="scopeHint" hidden>全部 273 词</span></div><span id="segThumb" hidden></span><div class="practice-options">
+<section class="card" id="modeCard" aria-label="模式与设置"><div class="mode-heading"><h2 class="section-caption">模式与设置</h2><span class="scope-hint" id="currentScope" role="status"></span><span class="scope-hint" id="scopeHint" hidden>全部 280 词</span></div><span id="segThumb" hidden></span><div class="practice-options">
 <label>练习节奏<select id="paceSelect"><option value="relaxed">轻松练习</option><option value="challenge">限时挑战</option></select></label>
 <label>出题方式<select id="kindSelect"><option value="meaning">看义拼写</option><option value="listen">听音拼写</option></select></label>
 <label id="timeLimitWrap" hidden>每题时长<select id="timeLimit"><option value="20">20 秒</option><option value="30">30 秒</option><option value="60">60 秒</option></select></label>
-</div><div class="fluid-rail"><div class="fluid-item" data-panel="basic"><div class="fluid-shell"><button class="fluid-trigger" type="button" aria-expanded="false" aria-controls="fluid-basic"><span class="trigger-label">基础模式</span><span class="current-badge" hidden>使用中</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg></span></button><div class="fluid-content" id="fluid-basic" inert><p>在全部单元练习。每组分两遍，同一拼写每遍只出一次。<br>每 10 题回顾本轮错题。</p><button type="button" class="btn" id="modeBasic">切换到基础模式</button></div></div></div><div class="fluid-item" data-panel="custom"><div class="fluid-shell"><button class="fluid-trigger" type="button" aria-expanded="false" aria-controls="fluid-custom"><span class="trigger-label">自定义模式</span><span class="current-badge" hidden>使用中</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg></span></button><div class="fluid-content" id="fluid-custom" inert><p>按单元或连续区间选择词汇，点击「开始练习」应用。</p><button type="button" class="chip" id="modeCustom">选择自定义模式</button><div class="draft-status" id="draftStatus" role="status"></div><details class="passed-unit" id="passedUnitDetails">
-    <summary>已通过词汇</summary>
+</div><div class="fluid-rail"><div class="fluid-item" data-panel="basic"><div class="fluid-shell"><button class="fluid-trigger" type="button" aria-expanded="false" aria-controls="fluid-basic"><span class="trigger-label">基础模式</span><span class="current-badge" hidden>使用中</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg></span></button><div class="fluid-content" id="fluid-basic" inert><p>在全部单元练习。每组分两遍，同一拼写每遍只出一次。<br>每 10 题回顾本轮错题。</p><button type="button" class="btn" id="modeBasic">切换到基础模式</button>
+  <details class="passed-unit" id="basicPassedUnitDetails">
+    <summary>两遍通过词汇</summary>
     <p class="passed-rule">同一组里，两遍都答对即通过。订正不计入。</p>
+    <label for="basicPassedUnit">查看单元<select class="mini-select" id="basicPassedUnit"></select></label>
+    <p class="passed-status" id="basicPassedUnitStatus" role="status"></p>
+    <p id="basicPassedUnitEmpty">这个单元还没有通过的词。</p>
+    <ul class="passed-list" id="basicPassedUnitList"></ul>
+  </details></div></div></div><div class="fluid-item" data-panel="custom"><div class="fluid-shell"><button class="fluid-trigger" type="button" aria-expanded="false" aria-controls="fluid-custom"><span class="trigger-label">自定义模式</span><span class="current-badge" hidden>使用中</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg></span></button><div class="fluid-content" id="fluid-custom" inert><p>按单元或连续区间选择词汇，点击「开始练习」应用。</p><button type="button" class="chip" id="modeCustom">选择自定义模式</button><div class="draft-status" id="draftStatus" role="status"></div><details class="passed-unit" id="passedUnitDetails">
+    <summary>已过关词汇</summary>
+    <p class="passed-rule">答对的词会计入过关。重新答错的词可通过重练再次过关。</p>
     <label for="passedUnit">查看单元<select class="mini-select" id="passedUnit"></select></label>
     <p class="passed-status" id="passedUnitStatus" role="status"></p>
-    <p id="passedUnitEmpty">这个单元还没有通过的词。</p>
+    <p id="passedUnitEmpty">这个单元还没有过关的词。</p>
     <ul class="passed-list" id="passedUnitList"></ul>
   </details>
   <div class="scope-panel" id="scopePanel">
@@ -2357,6 +2470,8 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
       <span id="modeText">错题重练中</span>
       <button type="button" class="btn ghost" id="modeExit">退出重练</button>
     </div>
+
+    <div id="unitProgress" role="status" hidden></div>
 
     <!-- 滑动面板：整块题目区一起做左右平移翻页 -->
     <section class="practice-complete" id="practiceComplete" aria-labelledby="practiceCompleteTitle" hidden>
@@ -2433,6 +2548,13 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
   </div>
 </div>
 
+<dialog id="unitCompleteDialog" aria-labelledby="unitCompleteTitle" aria-describedby="unitCompleteDetails">
+  <div class="unit-complete-portrait"><img id="unitCompleteMascot" alt="词团" width="96" height="96"></div>
+  <h2 id="unitCompleteTitle">该单元已经完成</h2>
+  <p id="unitCompleteDetails"></p>
+  <button type="button" class="btn" id="unitCompleteClose" autofocus>知道了</button>
+</dialog>
+
 <dialog id="learningDialog" aria-labelledby="archiveTitle">
   <div class="archive-header"><h2 id="archiveTitle">我的学习档案</h2><button type="button" class="chip" id="closeArchive" autofocus>关闭</button></div>
   <p id="todayDetail"></p>
@@ -2463,7 +2585,7 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
 <!-- 词库（已内嵌，无需外部 words.js）-->
 <script>
 /* 校订词库：例句为本次编写，原条目映射用于保留旧记录。 */
-/* ENG3 词库，2026-11-23 更新。原词条校订保留，新增 Unit 9 和 malady。 */
+/* ENG3 词库，2026-11-24 更新。 */
 const WORDS = [
   {
     "cn": "荷兰语；荷兰人",
@@ -5829,12 +5951,97 @@ const WORDS = [
   {
     "en": "ridicule",
     "cn": "嘲笑；奚落",
-    "pos": "v.",
+    "pos": "n.",
     "u": "U9",
-    "example": "It is unkind to ridicule someone for making a mistake.",
-    "exampleCn": "嘲笑别人犯错是不友善的。",
+    "example": "Her idea was met with ridicule, but she kept working on it.",
+    "exampleCn": "她的想法遭到了嘲笑，但她还是继续研究。",
     "legacy": [
       "ridicule"
+    ],
+    "spellingVariants": [],
+    "legacyPos": "v."
+  },
+  {
+    "en": "get duped",
+    "cn": "被骗；上当",
+    "pos": "phr.",
+    "example": "Check the seller's reviews so you don't get duped.",
+    "exampleCn": "先查看卖家的评价，以免上当。",
+    "u": "U9",
+    "legacy": [
+      "get duped"
+    ],
+    "spellingVariants": []
+  },
+  {
+    "en": "on track",
+    "cn": "按计划进行；进展顺利",
+    "pos": "phr.",
+    "example": "We are on track to finish the report by Friday.",
+    "exampleCn": "我们有望按计划在周五前完成报告。",
+    "u": "U9",
+    "legacy": [
+      "on track"
+    ],
+    "spellingVariants": []
+  },
+  {
+    "en": "milestone",
+    "cn": "里程碑；重要阶段",
+    "pos": "n.",
+    "example": "Finishing the prototype was a major milestone for the team.",
+    "exampleCn": "完成原型是团队的一个重要里程碑。",
+    "u": "U9",
+    "legacy": [
+      "milestone"
+    ],
+    "spellingVariants": []
+  },
+  {
+    "en": "deception",
+    "cn": "欺骗；欺诈",
+    "pos": "n.",
+    "example": "The company used deception to hide its losses.",
+    "exampleCn": "那家公司以欺骗手段隐瞒了亏损。",
+    "u": "U9",
+    "legacy": [
+      "deception"
+    ],
+    "spellingVariants": []
+  },
+  {
+    "en": "pathological",
+    "cn": "病态的；极端且难以控制的",
+    "pos": "adj.",
+    "example": "His pathological fear of germs made it hard for him to leave the house.",
+    "exampleCn": "他对细菌的病态恐惧让他很难出门。",
+    "u": "U9",
+    "legacy": [
+      "pathological"
+    ],
+    "spellingVariants": []
+  },
+  {
+    "en": "delegate",
+    "cn": "委派；选派某人代表",
+    "pos": "v.",
+    "example": "The team delegated Priya to speak at the meeting.",
+    "exampleCn": "团队委派普里娅在会上发言。",
+    "u": "U9",
+    "legacy": [
+      "delegate"
+    ],
+    "spellingVariants": []
+  },
+  {
+    "en": "impede",
+    "cn": "妨碍；阻碍",
+    "pos": "v.",
+    "example": "Heavy snow can impede travel in the mountains.",
+    "exampleCn": "大雪会阻碍山区出行。",
+    "u": "U9",
+    "legacy": [
+      "impede"
     ],
     "spellingVariants": []
   }
@@ -5847,7 +6054,8 @@ const WORDS = [
    event deduplication and strict backup validation. No browser side effects. */
 const Learning = (() => {
   const norm = s => String(s ?? '').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/[‘’′´]/g, "'").replace(/[‐‑–—]/g, '-').trim().replace(/^[\s.,!?;:'"。，！？；：、]+|[\s.,!?;:'"。，！？；：、]+$/g, '').toLowerCase().replace(/\s+/g, ' ');
-  const key = w => norm(w.en) + '|' + w.pos;
+  // Keep past records addressable when the displayed part of speech is corrected.
+  const key = w => norm(w.en) + '|' + (w.legacyPos ?? w.pos);
   const day = (date = new Date()) => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
   function addDays(value, n) { const [y,m,d] = value.split('-').map(Number); return day(new Date(y,m-1,d+n,12)); }
   function validDay(value) { if(typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const [y,m,d]=value.split('-').map(Number); return y>=2000 && y<=2200 && day(new Date(y,m-1,d,12))===value; }
@@ -6011,10 +6219,12 @@ function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=
 const PRACTICE_KEY = 'ciji.practice-group.v1.';
 const DRAFT_KEY = 'ciji.practice-draft.v1.';
 const MAX_HINT_LETTERS = 3;
+const CUSTOM_RETRY_GAP = 3;
 const wordSpelling = word => Learning.norm(word.en);
-const wordIdentity = word => JSON.stringify([word.u, word.en, word.pos, word.cn]);
+const wordIdentity = word => JSON.stringify([word.u, word.en, word.legacyPos ?? word.pos, word.cn]);
 
 let practiceRun = null;
+let practiceResults = new Map();
 let practiceFinished = false;
 let passedWords = new Set();
 const practiceDrafts = new Map();
@@ -6023,29 +6233,44 @@ function spellingCount(words) {
   return new Set(words.map(wordSpelling)).size;
 }
 
-function buildPracticeDeck(words) {
+function shuffleWithSpacing(words, previous, minimumGap) {
+  const releaseAt = new Map();
+  for (let i = Math.max(0, previous.length - minimumGap + 1); i < previous.length; i++) {
+    releaseAt.set(wordSpelling(previous[i]), i + minimumGap - previous.length);
+  }
+  const pending = words.map(word => ({word, at: releaseAt.get(wordSpelling(word)) ?? 0}));
+  pending.sort((a, b) => a.at - b.at);
+  const ready = [];
+  let next = 0;
+  return pending.map((_, position) => {
+    while (next < pending.length && pending[next].at <= position) ready.push(pending[next++].word);
+    // At most one still-blocked word per recent slot ensures at least one choice.
+    const choice = Math.floor(Math.random() * ready.length);
+    const word = ready[choice];
+    ready[choice] = ready.at(-1);
+    ready.pop();
+    return word;
+  });
+}
+
+function buildPracticeDeck(words, previous = []) {
   const bySpelling = new Map();
   for (const word of words) {
     const spelling = wordSpelling(word);
     if (!bySpelling.has(spelling)) bySpelling.set(spelling, []);
     bySpelling.get(spelling).push(word);
   }
-  const pairs = shuffle([...bySpelling.values()]).map(variants => {
+  const pairs = [...bySpelling.values()].map(variants => {
     const [first, ...rest] = shuffle(variants);
-    // If the same spelling has another part of speech, let the second pass
-    // practice that sense without adding a third appearance of the spelling.
+    // Give the same spelling a different sense on the second pass when available.
     const second = rest.find(word => word.pos !== first.pos)
       ?? rest.find(word => word.cn !== first.cn) ?? first;
     return [first, second];
   });
-  const firstPass = pairs.map(([word]) => word);
-  const secondPass = [];
-  // Shuffle within short groups on the second pass so that even the last word
-  // of the first pass cannot be repeated immediately at the boundary.
-  const blockSize = Math.max(1, Math.floor(pairs.length / 3));
-  for (let offset = 0; offset < pairs.length; offset += blockSize) {
-    secondPass.push(...shuffle(pairs.slice(offset, offset + blockSize)).map(([, word]) => word));
-  }
+  const count = pairs.length;
+  const gap = count <= 2 ? count : Math.min(count - 1, Math.ceil(count * 3 / 4));
+  const firstPass = shuffleWithSpacing(pairs.map(([word]) => word), previous, gap);
+  const secondPass = shuffleWithSpacing(pairs.map(([, word]) => word), firstPass, gap);
   return firstPass.concat(secondPass);
 }
 
@@ -6105,12 +6330,48 @@ function newId() {
   return window.crypto?.randomUUID?.() ?? ('e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2));
 }
 
+function collectPracticeResults(run) {
+  const results = new Map();
+  for (const event of state.events) {
+    const slot = event.practice;
+    const word = slot && run.deck[slot.position];
+    if (word && slot.id === run.id && slot.size === run.deck.length / 2
+        && event.key === Learning.key(word) && !results.has(slot.position)) {
+      results.set(slot.position, event.result);
+    }
+  }
+  return results;
+}
+
+function recentAnswerWords(limit) {
+  return state.events.slice(-limit).map(event => WORD_MAP.get(event.key)).filter(Boolean);
+}
+
+function chooseCustomPosition(preferredPosition) {
+  const units = customUnitProgress();
+  // Use answered questions, not skipped slots. A new group gets its first
+  // question from the freshly shuffled deck, even when there is only one word.
+  const recent = new Set(practiceResults.size ? recentAnswerWords(CUSTOM_RETRY_GAP).map(wordSpelling) : []);
+  const available = [];
+  for (let position = 0; position < pool.length; position++) {
+    const word = pool[position];
+    if (practiceResults.has(position) || hasPassedInScope(word, units) || recent.has(wordSpelling(word))) continue;
+    if (position === preferredPosition) return position;
+    available.push(position);
+  }
+  const unseenSlot = available.find(position => position < pool.length / 2);
+  return unseenSlot ?? available[Math.floor(Math.random() * available.length)] ?? pool.length;
+}
+
 function resumePractice(fresh = false) {
   const words = scopeWords();
   const scope = practiceScopeKey();
   practiceRun = fresh ? null : restorePracticeRun(scope, words);
   if (!practiceRun) {
-    practiceRun = { id: newId(), epoch: state.epoch, scope, deck: buildPracticeDeck(words) };
+    const units = customUnitProgress();
+    const remaining = words.filter(word => !hasPassedInScope(word, units));
+    const previous = units.length && remaining.length ? recentAnswerWords(remaining.length) : pool.slice(0, index);
+    practiceRun = { id: newId(), epoch: state.epoch, scope, deck: buildPracticeDeck(remaining, previous) };
     try {
       localStorage.setItem(PRACTICE_KEY + scope, JSON.stringify({
         id: practiceRun.id, epoch: practiceRun.epoch, entries: practiceRun.deck.map(wordIdentity),
@@ -6123,19 +6384,14 @@ function resumePractice(fresh = false) {
   pendingNext = false;
   pool = practiceRun.deck;
   index = 0;
-  const results = new Map();
-  for (const event of state.events) {
-    const slot = event.practice;
-    if (slot?.id === practiceRun.id && slot.size === pool.length / 2 && pool[slot.position]
-        && event.key === Learning.key(pool[slot.position]) && !results.has(slot.position)) {
-      results.set(slot.position, event.result);
-    }
-  }
-  while (results.has(index)) index++;
-  roundCount = index % ROUND_SIZE;
-  roundWrong = pool.slice(index - roundCount, index).filter((_, offset) => results.get(index - roundCount + offset) !== 'right');
+  practiceResults = collectPracticeResults(practiceRun);
+  const recorded = [...practiceResults];
+  roundCount = recorded.length % ROUND_SIZE;
+  roundWrong = recorded.slice(recorded.length - roundCount)
+    .filter(([, result]) => result !== 'right').map(([position]) => pool[position]);
   renderToolbar();
-  nextQuestion();
+  const draft = readPracticeDraft();
+  nextQuestion(draft?.id === practiceRun.id ? draft.position : undefined);
   updateStats();
 }
 
@@ -6153,13 +6409,16 @@ function savePracticeDraft() {
   try { sessionStorage.setItem(DRAFT_KEY + practiceRun.scope, JSON.stringify(draft)); } catch {}
 }
 
+function readPracticeDraft() {
+  const scope = practiceRun.scope;
+  if (practiceDrafts.has(scope)) return practiceDrafts.get(scope);
+  try { return JSON.parse(sessionStorage.getItem(DRAFT_KEY + scope)); } catch { return null; }
+}
+
 function restorePracticeDraft() {
   const slot = livePracticeSlot();
   if (!slot) return;
-  let draft = practiceDrafts.get(practiceRun.scope);
-  if (!draft) {
-    try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY + practiceRun.scope)); } catch {}
-  }
+  const draft = readPracticeDraft();
   if (draft?.id !== slot.id || draft.position !== slot.position) return;
   if (draft.kind === prefs.kind && typeof draft.answer === 'string') elAnswer.value = draft.answer.slice(0, 160);
   heardAudio = draft.heard === true;
@@ -6175,10 +6434,21 @@ function restorePracticeDraft() {
 function renderPracticeProgress() {
   const label = $('practiceRunProgress');
   const slot = livePracticeSlot();
-  label.hidden = !slot || practiceFinished;
-  if (!slot || practiceFinished) return;
+  label.hidden = !slot || practiceFinished || activeUnits.length > 0;
+  if (label.hidden) return;
   const pass = slot.position < slot.size ? '第一遍' : '第二遍';
   label.textContent = `${pass} · ${slot.position % slot.size + 1} / ${slot.size}`;
+}
+
+function remainingCustomReview(units) {
+  if (!units.length) return [];
+  const remaining = scopeWords().filter(word => !hasPassedInScope(word, units));
+  const wrong = new Map();
+  for (const word of remaining) {
+    if (progress.get(Learning.key(word))?.stage === 0) wrong.set(wordSpelling(word), word);
+  }
+  if (remaining.some(word => !wrong.has(wordSpelling(word)))) return [];
+  return [...wrong.values()];
 }
 
 function finishPractice() {
@@ -6187,9 +6457,24 @@ function finishPractice() {
   current = null;
   answered = true;
   practiceFinished = true;
-  const passed = passedFromEvents(state.events, practiceRun?.id);
-  const count = spellingCount([...passed].map(key => WORD_MAP.get(key)));
-  $('practiceCompleteSummary').textContent = `两遍练习已完成 · 本组通过 ${count} / ${pool.length / 2} 个词`;
+  const units = customUnitProgress();
+  const complete = allCustomUnitsComplete(units);
+  const remaining = units.reduce((total, unit) => total + unit.total - unit.passed.size, 0);
+  const review = complete ? [] : remainingCustomReview(units);
+  $('practiceCompleteTitle').textContent = complete
+    ? (units.length === 1 ? '该单元已经完成' : '所选单元全部完成')
+    : review.length ? `还剩 ${review.length} 个错词` : '本组练习完成';
+  $('startNewPractice').textContent = complete ? '选择单元'
+    : review.length ? '重练剩余错词' : units.length ? '继续练习未过关词' : '开始新一组';
+  if (units.length) {
+    $('practiceCompleteSummary').textContent = complete ? '当前范围的单词已全部过关。'
+      : review.length ? '准备好后再重练。' : `还有 ${remaining} 个词待过关。`;
+    $('answerLearning').hidden = true;
+  } else {
+    const passed = passedFromEvents(state.events, practiceRun?.id);
+    const count = spellingCount([...passed].map(key => WORD_MAP.get(key)));
+    $('practiceCompleteSummary').textContent = `两遍练习已完成 · 本组通过 ${count} / ${pool.length / 2} 个词`;
+  }
   renderMode();
   renderPracticeProgress();
   updatePracticeEntry();
@@ -6200,11 +6485,45 @@ function unitVocabulary(unit) {
   return [...new Map(WORDS.filter(word => unitKeyOf(word) === unit).map(word => [Learning.key(word), word])).values()];
 }
 
-function renderPassedUnit() {
-  const select = $('passedUnit');
-  const units = allUnits();
-  const selected = units.includes(select.value) ? select.value : activeUnits[0] ?? units[0];
-  if (select.options.length !== units.length) {
+function customUnitProgress() {
+  return UNIT_ORDER.filter(unit => activeUnits.includes(unit)).map(unit => {
+    const words = unitVocabulary(unit);
+    const passed = new Set(words.filter(word => progress.get(Learning.key(word))?.stage > 0).map(wordSpelling));
+    return {unit, passed, total:spellingCount(words)};
+  });
+}
+
+function hasPassedInScope(word, units) {
+  return units.some(({unit, passed}) => unit === unitKeyOf(word) && passed.has(wordSpelling(word)));
+}
+
+function allCustomUnitsComplete(units) {
+  return units.length > 0 && units.every(({passed,total}) => passed.size === total);
+}
+
+function showUnitCompletion(units) {
+  const dialog = $('unitCompleteDialog');
+  const image = $('unitCompleteMascot');
+  if (!image.hasAttribute('src')) image.src = $('correctionLayer').querySelector('.correction-mascot').src;
+  $('unitCompleteDetails').textContent = units.map(({unit,total}) => `${unitLabel(unit)} · ${total} / ${total} 词过关`).join('、');
+  dialog.showModal();
+}
+
+function renderUnitProgress() {
+  const host = $('unitProgress');
+  const units = customUnitProgress();
+  host.hidden = !units.length;
+  if (host.hidden) return;
+
+  const labels = units.map(({unit, passed,total}) => `${unitLabel(unit)} · 已过关 ${passed.size} / ${total}`);
+  if (labels.length === host.childElementCount && labels.every((label, i) => host.children[i].textContent === label)) return;
+  host.replaceChildren(...labels.map(label => node('span', label, 'unit-progress-chip')));
+}
+
+function renderUnitPassList(id, units, twoPass) {
+  const select = $(id);
+  const selected = units.includes(select.value) ? select.value : units[0];
+  if (select.options.length !== units.length || units.some((unit, i) => select.options[i].value !== unit)) {
     select.replaceChildren(...units.map(unit => {
       const option = node('option', unitLabel(unit));
       option.value = unit;
@@ -6212,22 +6531,35 @@ function renderPassedUnit() {
     }));
     select.value = selected;
   }
+
+  const records = new Map(units.map(unit => {
+    const vocabulary = unitVocabulary(unit);
+    const matched = vocabulary.filter(word => twoPass
+      ? passedWords.has(Learning.key(word)) : progress.get(Learning.key(word))?.stage > 0);
+    const rows = twoPass ? matched : [...new Map(matched.map(word => [wordSpelling(word), word])).values()];
+    return [unit, {rows, total: twoPass ? vocabulary.length : spellingCount(vocabulary)}];
+  }));
   for (const option of select.options) {
-    const words = unitVocabulary(option.value);
-    const count = words.filter(word => passedWords.has(Learning.key(word))).length;
-    const label = `${unitLabel(option.value)} · ${count} / ${words.length}`;
+    const {rows, total} = records.get(option.value);
+    const label = `${unitLabel(option.value)} · ${rows.length} / ${total}`;
     if (option.textContent !== label) option.textContent = label;
   }
-  const vocabulary = unitVocabulary(selected);
-  const passed = vocabulary.filter(word => passedWords.has(Learning.key(word)));
-  const summary = $('passedUnitStatus');
-  summary.textContent = `${unitLabel(selected)} 已通过 ${passed.length} / ${vocabulary.length} 词`;
-  $('passedUnitEmpty').hidden = passed.length > 0;
-  $('passedUnitList').replaceChildren(...passed.map(word => {
+  const {rows, total} = records.get(selected) ?? {rows:[],total:0};
+  $(id + 'Status').textContent = selected
+    ? `${unitLabel(selected)} ${twoPass ? '两遍通过' : '已过关'} ${rows.length} / ${total} 词` : '';
+  $(id + 'Empty').hidden = rows.length > 0;
+  $(id + 'List').replaceChildren(...rows.map(word => {
     const row = node('li');
     row.append(node('strong', word.en), node('span', `${word.pos} ${word.cn}`));
     return row;
   }));
+}
+
+function renderPassedUnit() {
+  const units = allUnits();
+  const customUnits = activeUnits.length ? units.filter(unit => activeUnits.includes(unit)) : units;
+  renderUnitPassList('passedUnit', customUnits, false);
+  renderUnitPassList('basicPassedUnit', units, true);
 }
 
 function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
@@ -6254,6 +6586,7 @@ function updateStats(){
   renderToolbar();renderDashboard();
   passedWords = passedFromEvents(state.events);
   renderPassedUnit();
+  renderUnitProgress();
 }
 function dueWords(){const today=Learning.day();return [...progress.values()].filter(p=>p.due<=today).map(p=>WORD_MAP.get(p.key)).filter(Boolean);}
 function renderToolbar(){
@@ -6284,7 +6617,7 @@ function isAnswerVisible() {
 
 function isPaused() {
   return document.hidden || !windowFocused || speakingQuestion || correctionOpen
-    || elWrongBook.classList.contains('show') || $('learningDialog').open
+    || elWrongBook.classList.contains('show') || $('learningDialog').open || $('unitCompleteDialog').open
     || !!document.querySelector('.fluid-trigger[aria-expanded="true"]')
     || (prefs.pace === 'challenge' && (!challengeStarted || !isAnswerVisible()));
 }
@@ -6302,7 +6635,7 @@ function updatePracticeEntry() {
 }
 
 function enterPractice() {
-  if (correctionOpen || elWrongBook.classList.contains('show') || $('learningDialog').open) return;
+  if (correctionOpen || elWrongBook.classList.contains('show') || $('learningDialog').open || $('unitCompleteDialog').open) return;
   if (practiceFinished) {
     elCard.scrollIntoView({ block: 'start', behavior: 'instant' });
     $('startNewPractice').focus();
@@ -6406,8 +6739,12 @@ function resetQuestion(){
   $('listenQuestion').hidden = prefs.kind !== 'listen';
   $('audioStatus').textContent = '';
 }
-function nextQuestion() {
-  if (correctionOpen) return;
+function nextQuestion(preferredPosition) {
+  if (correctionOpen || $('unitCompleteDialog').open) return;
+  if (!retryMode && !dueMode) {
+    if (activeUnits.length) index = chooseCustomPosition(preferredPosition);
+    else while (index < pool.length && practiceResults.has(index)) index++;
+  }
   if (index >= pool.length && (dueMode || retryMode)) {
     const wasDue = dueMode;
     resumePractice();
@@ -6416,7 +6753,7 @@ function nextQuestion() {
       : '词团：这一组练完啦，记得按计划回来巩固。';
     return;
   }
-  if (!pool.length) {
+  if (!pool.length && !activeUnits.length) {
     notice('当前范围没有词汇，请先选择单元。');
     return;
   }
@@ -6434,6 +6771,7 @@ function nextQuestion() {
   document.querySelector('.quiz-label').textContent = prefs.kind === 'listen' ? '点击播放，听音拼写' : '请拼写对应的英文单词';
   $('attemptTag').textContent = prefs.kind === 'listen' ? '听音练习 · 不计入独立答对' : '独立作答';
   restorePracticeDraft();
+  if (activeUnits.length && !retryMode && !dueMode) savePracticeDraft();
   renderMode();
   renderPracticeProgress();
   updatePracticeEntry();
@@ -6450,7 +6788,10 @@ function recordAnswer(result) {
     result, source, kind: prefs.kind, hint: usedTip, heard: heardAudio,
   };
   const slot = livePracticeSlot();
-  if (slot) event.practice = slot;
+  if (slot) {
+    event.practice = slot;
+    practiceResults.set(slot.position, result);
+  }
   state.events.push(event);
   if (source === 'normal') {
     roundCount++;
@@ -6473,24 +6814,36 @@ function showExample(container,word){
   if(word.answers?.length)container.appendChild(node('p','也接受：'+word.answers.join(' / '),'example-alternatives'));
   audio.setAttribute('role','status');container.appendChild(audio);
 }
+function skipResolvedQuestion() {
+  if (!current || answered || retryMode || dueMode || !activeUnits.length) return false;
+  if (!practiceResults.has(index - 1) && !hasPassedInScope(current, customUnitProgress())) return false;
+  nextQuestion();
+  return true;
+}
+
 function judge(){
-  if(answered||!current||!elAnswer.value.trim())return;
+  if(answered||!current||!elAnswer.value.trim()||skipResolvedQuestion())return;
   if (prefs.pace === 'challenge' && !challengeStarted) return;
   if(prefs.kind==='listen'&&!listenReady){$('audioStatus').textContent=speakingQuestion?'请等播放完成后再提交。':'请先点击播放；无法发音时可切回看义拼写。';return;}
   answered=true;stopTip();$('hintButton').disabled=true;
   const right=Learning.matches(elAnswer.value,current,prefs.kind);
+  const previouslyComplete = right ? customUnitProgress().filter(({passed,total}) => passed.size === total).map(({unit}) => unit) : [];
   const done=recordAnswer(right?'right':'wrong');
   elAnswer.disabled=elSubmit.disabled=true;
   if(right){
     elAnswer.classList.add('right');elPanel.classList.add('right');elFeedback.className='feedback show ok';
     elFbText.textContent=(usedTip||heardAudio?'答对了 · 辅助作答':'答对了 · 独立完成')+'，已安排后续巩固。';
     showExample($('answerLearning'),current);$('answerLearning').hidden=false;
-    pendingNext=done;elNext.focus();if(done)showWrongBook('round');
+    pendingNext = done;
+    const completed = customUnitProgress().filter(({unit,passed,total}) => passed.size === total && !previouslyComplete.includes(unit));
+    elNext.focus();
+    if (completed.length) showUnitCompletion(completed);
+    else if (done) showWrongBook('round');
   }else showCorrection(done,false);
   updateClock();
 }
-function timeUp(){if(answered||!current)return;answered=true;stopTip();elAnswer.disabled=elSubmit.disabled=true;const done=recordAnswer('timeout');showCorrection(done,true);}
-function skip(){if(answered||!current)return;answered=true;stopTip();const done=recordAnswer('skip');elAnswer.disabled=elSubmit.disabled=true;showCorrection(done,false);$('correctionTitle').textContent='先认识这个词，再继续';}
+function timeUp(){if(answered||!current||skipResolvedQuestion())return;answered=true;stopTip();elAnswer.disabled=elSubmit.disabled=true;const done=recordAnswer('timeout');showCorrection(done,true);}
+function skip(){if(answered||!current||skipResolvedQuestion())return;answered=true;stopTip();const done=recordAnswer('skip');elAnswer.disabled=elSubmit.disabled=true;showCorrection(done,false);$('correctionTitle').textContent='先认识这个词，再继续';}
 function diffView(input,word){
   const host=$('spellingDiff');host.replaceChildren();
   if(!input.trim()){host.appendChild(node('p','这一题没有输入，先看一遍正确拼写。'));return;}
@@ -6614,7 +6967,7 @@ function scopeRangeText(){return scopeUnits.length?scopeUnits.map(unitLabel).joi
 function saveScope(){try{localStorage.setItem('ciji.scope.v1',JSON.stringify({mode:scopeMode,units:scopeUnits,activeUnits}));}catch{}}
 function buildUnitChips(){
   elUnitChips.replaceChildren();elRangeFrom.replaceChildren();elRangeTo.replaceChildren();
-  for(const u of allUnits()){const button=node('button',unitLabel(u)+' · '+WORDS.filter(w=>w.u===u).length,'unit-chip');button.type='button';button.dataset.unit=u;elUnitChips.appendChild(button);for(const select of [elRangeFrom,elRangeTo]){const option=node('option',unitLabel(u));option.value=u;select.appendChild(option);}}
+  for(const u of allUnits()){const button=node('button',unitLabel(u)+' · '+spellingCount(unitVocabulary(u)),'unit-chip');button.type='button';button.dataset.unit=u;elUnitChips.appendChild(button);for(const select of [elRangeFrom,elRangeTo]){const option=node('option',unitLabel(u));option.value=u;select.appendChild(option);}}
 }
 function renderScope(){
   elScopeHint.textContent=scopeMode==='custom'?'自定义 · '+scopeRangeText():'全部 '+WORDS.length+' 词';
@@ -6678,13 +7031,35 @@ elNext.addEventListener('click',()=>{if(answered)nextQuestion();});elSkip.addEve
 $('practiceEntry').addEventListener('click', enterPractice);
 $('startChallenge').addEventListener('click', enterPractice);
 function startNewPractice() {
+  const units = customUnitProgress();
+  if (allCustomUnitsComplete(units) && !retryMode && !dueMode) {
+    const trigger = document.querySelector('[data-panel="custom"] .fluid-trigger');
+    trigger.focus();
+    trigger.scrollIntoView({block:'nearest'});
+    return;
+  }
   challengeStarted = false;
-  start(true);
+  const review = practiceFinished ? remainingCustomReview(units) : [];
+  if (review.length) enterQueue(review, 'retry');
+  else start(true);
   if (prefs.pace === 'challenge') $('startChallenge').focus();
 }
 elReset.addEventListener('click', startNewPractice);
 $('startNewPractice').addEventListener('click', startNewPractice);
+$('unitCompleteClose').addEventListener('click', () => $('unitCompleteDialog').close());
+$('unitCompleteDialog').addEventListener('close', () => {
+  if (pendingNext && roundWrong.length) showWrongBook('round');
+  else {
+    pendingNext = false;
+    if (allCustomUnitsComplete(customUnitProgress()) && ((!retryMode && !dueMode) || index >= pool.length)) {
+      nextQuestion();
+      if (practiceFinished) $('startNewPractice').focus({preventScroll:true});
+    }
+  }
+  updateClock();
+});
 $('passedUnit').addEventListener('change', renderPassedUnit);
+$('basicPassedUnit').addEventListener('change', renderPassedUnit);
 elAnswer.addEventListener('input', savePracticeDraft);
 elBtnRetry.addEventListener('click',()=>retryMode?exitRetry():enterRetry());elModeExit.addEventListener('click',()=>exitRetry());
 elBtnBook.addEventListener('click',()=>showWrongBook('all'));
@@ -6724,7 +7099,7 @@ window.addEventListener('blur',()=>{updateClock();windowFocused=false;clock.paus
 window.addEventListener('focus',()=>{windowFocused=true;clock.last=performance.now();clock.paused=isPaused();updateClock();renderToolbar();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){updateClock();clock.paused=true;cancelSpeech();}else{clock.last=performance.now();clock.paused=isPaused();}updateClock();});
 new MutationObserver(()=>{updateClock();}).observe($('modeCard'),{subtree:true,attributes:true,attributeFilter:['aria-expanded']});
-window.addEventListener('storage',e=>{if(e.key!==STORE_KEY)return;try{const disk=Learning.validate(JSON.parse(e.newValue),WORDS);state=Learning.merge(state,disk);updateStats();}catch{}});
+window.addEventListener('storage',e=>{if(e.key!==STORE_KEY)return;try{const disk=Learning.validate(JSON.parse(e.newValue),WORDS);state=Learning.merge(state,disk);updateStats();if(practiceRun)practiceResults=collectPracticeResults(practiceRun);if(!isPaused())skipResolvedQuestion();}catch{}});
 const savedScope=storeRead('ciji.scope.v1');if(savedScope?.mode==='custom'&&Array.isArray(savedScope.units)){scopeUnits=savedScope.units.filter(u=>UNIT_ORDER.includes(u));if(scopeUnits.length){scopeMode='custom';activeUnits=(Array.isArray(savedScope.activeUnits)?savedScope.activeUnits:scopeUnits).filter(u=>UNIT_ORDER.includes(u));}}
 loadPrefs();loadState();start();saveState();setInterval(updateClock,100);
 
@@ -6767,104 +7142,183 @@ loadPrefs();loadState();start();saveState();setInterval(updateClock,100);
   document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{theme=b.dataset.themeChoice; applyTheme();}));
   document.getElementById('themeColor').addEventListener('input',e=>{color=e.target.value; applyTheme();});
   document.getElementById('themeReset').addEventListener('click',()=>{theme='light'; color='#285b51'; applyTheme();});
-  const rail=document.querySelector('.fluid-rail'), items=[...rail.children];
-  let active=null, timer, frame=0, lastTime=0;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const states=new Map();
-  // Critically damped spring (mass=1, stiffness=225, damping=30).
-  // Exact integration keeps position AND velocity continuous on hover reversal.
-  const omega=15, fields=['width','height','left','progress'];
-  function render(s) {
-    const p=Math.max(0,Math.min(1,s.value.progress));
-    const fade=Math.max(0,Math.min(1,(p-.12)/.72));
-    const opacity=fade*fade*(3-2*fade);
-    const style=s.shell.style;
-    style.width=s.value.width+'px'; style.height=s.value.height+'px'; style.left=s.value.left+'px';
-    // The same spring shapes the corners, light and content reveal.
-    style.borderRadius=(23-3*p+10*Math.sin(Math.PI*p))+'px';
-    style.setProperty('--morph-p',p);
-    style.setProperty('--morph-surface',(p*100)+'%');
-    s.content.style.opacity=opacity;
-    s.content.style.transform='translateY('+(8*(1-p))+'px)';
-    s.content.style.visibility=p>.001?'visible':'hidden';
-    s.item.classList.toggle('morphing',s.open||p>.001);
+  const rail = document.querySelector('.fluid-rail');
+  const items = [...rail.children];
+  const hoverDelay = 800;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const states = new Map();
+  const animating = new Set();
+  const fields = ['width', 'height', 'offset', 'progress'];
+  // The exact critically damped spring carries its velocity through a reversal.
+  const springSpeed = 17;
+  let active = null, hoverItem = null, openTimer, closeTimer, frame = 0, lastTime = 0;
+
+  function render(s, moving) {
+    const p = Math.max(0, Math.min(1, s.value.progress));
+    const reveal = Math.max(0, Math.min(1, (p - .16) / .76));
+    const opacity = reveal * reveal * (3 - 2 * reveal);
+    const style = s.shell.style;
+    style.width = s.value.width + 'px';
+    style.height = s.value.height + 'px';
+    style.transform = 'translateX(' + s.value.offset + 'px)';
+    style.borderRadius = (23 - 3 * p) + 'px';
+    style.setProperty('--morph-p', p);
+    style.setProperty('--morph-surface', (p * 100) + '%');
+    s.content.style.opacity = opacity;
+    s.content.style.transform = 'translateY(' + (10 * (1 - opacity)) + 'px)';
+    s.content.style.visibility = (p > .001 || s.open) ? 'visible' : 'hidden';
+    s.item.classList.toggle('morphing', moving);
   }
+
   function tick(time) {
-    frame=0;
-    const dt=lastTime?Math.min((time-lastTime)/1000,.05):1/60;
-    lastTime=time;
-    let running=false;
-    for(const s of states.values()) {
-      for(const field of fields) {
-        const delta=s.value[field]-s.target[field];
-        if(reduced.matches||(Math.abs(delta)<.001&&Math.abs(s.velocity[field])<.01)) {
-          s.value[field]=s.target[field];s.velocity[field]=0;continue;
+    frame = 0;
+    const dt = lastTime ? Math.min((time - lastTime) / 1000, .05) : 1 / 60;
+    const decay = Math.exp(-springSpeed * dt);
+    lastTime = time;
+    for (const s of animating) {
+      let moving = false;
+      for (const field of fields) {
+        const delta = s.value[field] - s.target[field];
+        const tolerance = field === 'progress' ? .001 : .15;
+        if (reduced.matches || (Math.abs(delta) < tolerance && Math.abs(s.velocity[field]) < springSpeed * tolerance)) {
+          s.value[field] = s.target[field];
+          s.velocity[field] = 0;
+          continue;
         }
-        const b=s.velocity[field]+omega*delta, decay=Math.exp(-omega*dt);
-        s.value[field]=s.target[field]+(delta+b*dt)*decay;
-        s.velocity[field]=(s.velocity[field]-omega*b*dt)*decay;
-        running=true;
+        const b = s.velocity[field] + springSpeed * delta;
+        s.value[field] = s.target[field] + (delta + b * dt) * decay;
+        s.velocity[field] = (s.velocity[field] - springSpeed * b * dt) * decay;
+        moving = true;
       }
-      render(s);
+      render(s, moving);
+      if (!moving) animating.delete(s);
     }
-    if(running)frame=requestAnimationFrame(tick);else lastTime=0;
+    if (animating.size) frame = requestAnimationFrame(tick);
+    else lastTime = 0;
   }
-  function animate(){if(!frame){lastTime=0;frame=requestAnimationFrame(tick);}}
+
   function measure(item, resizing = false) {
-    const state = states.get(item);
+    const s = states.get(item);
     const itemBox = item.getBoundingClientRect();
-    const railBox = rail.getBoundingClientRect();
-    const width = Math.min(item.dataset.panel === 'custom' ? 560 : 370, railBox.width);
-    const left = Math.min(Math.max(itemBox.left, railBox.left), railBox.right - width) - itemBox.left;
-    const border = getComputedStyle(state.shell);
-    const borderWidth = parseFloat(border.borderLeftWidth) + parseFloat(border.borderRightWidth);
-    const borderHeight = parseFloat(border.borderTopWidth) + parseFloat(border.borderBottomWidth);
-    state.content.style.width = `${width - borderWidth}px`;
-    const triggerHeight = item.querySelector('.fluid-trigger').offsetHeight;
-    const height = triggerHeight + borderHeight + state.content.offsetHeight;
-    state.target = state.open
-      ? { width, height, left, progress: 1 }
-      : { width: itemBox.width, height: itemBox.height, left: 0, progress: 0 };
-    // A window resize can change the grid row and anchor instantly. Keep the
-    // measured surface inside the new grid while its appearance settles.
-    if (resizing) {
-      for (const field of ['width', 'height', 'left']) {
-        state.value[field] = state.target[field];
-        state.velocity[field] = 0;
-      }
-      render(state);
+    let width = itemBox.width, height = itemBox.height, offset = 0;
+    if (s.open) {
+      const railBox = rail.getBoundingClientRect();
+      width = Math.min(item.dataset.panel === 'custom' ? 560 : 370, railBox.width);
+      offset = Math.min(Math.max(itemBox.left, railBox.left), railBox.right - width) - itemBox.left;
+      const border = getComputedStyle(s.shell);
+      const borderWidth = parseFloat(border.borderLeftWidth) + parseFloat(border.borderRightWidth);
+      const borderHeight = parseFloat(border.borderTopWidth) + parseFloat(border.borderBottomWidth);
+      const contentWidth = (width - borderWidth) + 'px';
+      if (s.content.style.width !== contentWidth) s.content.style.width = contentWidth;
+      height = s.button.offsetHeight + borderHeight + s.content.offsetHeight;
     }
-    animate();
+    s.target = { width, height, offset, progress: Number(s.open) };
+    // Keep the shell anchored to the rail immediately on a window resize.
+    if (resizing) {
+      for (const field of ['width', 'height', 'offset']) {
+        s.value[field] = s.target[field];
+        s.velocity[field] = 0;
+      }
+      render(s, animating.has(s));
+    }
+    animating.add(s);
+    if (!frame) frame = requestAnimationFrame(tick);
   }
-  function close() {
-    clearTimeout(timer);if(!active)return;
-    const s=states.get(active);s.open=false;
-    active.classList.remove('open');active.querySelector('.fluid-trigger').setAttribute('aria-expanded','false');
-    s.content.inert=true;measure(active);active=null;
+
+  function cancelHoverOpen() {
+    clearTimeout(openTimer);
+    hoverItem = null;
   }
-  function open(item) {
-    clearTimeout(timer);if(active!==item)close();active=item;
-    const s=states.get(item);
-    if (!s.open) s.content.scrollTop = 0;
-    s.open=true;item.classList.add('open');s.content.inert=false;
-    item.querySelector('.fluid-trigger').setAttribute('aria-expanded','true');measure(item);
-  }
-  items.forEach(item=>{
-    const button=item.querySelector('.fluid-trigger'), content=item.querySelector('.fluid-content'); content.inert=true;
-    const value={width:item.getBoundingClientRect().width,height:46,left:0,progress:0};
-    states.set(item,{item,content,shell:item.querySelector('.fluid-shell'),open:false,value,target:{...value},velocity:{width:0,height:0,left:0,progress:0}});
+
+  function closeActive() {
+    clearTimeout(closeTimer);
+    if (!active) return;
+    const item = active;
+    active = null;
+    const s = states.get(item);
+    s.open = false;
+    item.classList.remove('open');
+    s.button.setAttribute('aria-expanded', 'false');
+    s.content.inert = true;
     measure(item);
-    item.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')open(item);});
-    item.addEventListener('pointerleave',()=>{if(!item.contains(document.activeElement))timer=setTimeout(()=>{if(active===item)close();},120);});
-    button.addEventListener('click',()=>open(item));
-    item.addEventListener('focusin',()=>open(item));
-    item.addEventListener('focusout',()=>setTimeout(()=>{if(active===item&&!item.contains(document.activeElement)&&!item.matches(':hover'))close();},0));
-    new ResizeObserver(()=>{if(active===item)measure(item);}).observe(content);
+  }
+
+  function close() {
+    cancelHoverOpen();
+    closeActive();
+  }
+
+  function open(item) {
+    cancelHoverOpen();
+    clearTimeout(closeTimer);
+    if (active === item) return;
+    closeActive();
+    active = item;
+    const s = states.get(item);
+    s.content.scrollTop = 0;
+    s.open = true;
+    item.classList.add('open');
+    s.button.setAttribute('aria-expanded', 'true');
+    s.content.inert = false;
+    measure(item);
+  }
+
+  items.forEach(item => {
+    const button = item.querySelector('.fluid-trigger');
+    const content = item.querySelector('.fluid-content');
+    const box = item.getBoundingClientRect();
+    const value = { width: box.width, height: box.height, offset: 0, progress: 0 };
+    content.inert = true;
+    states.set(item, { item, button, content, shell: item.querySelector('.fluid-shell'), open: false,
+      value, target: {...value}, velocity: {width: 0, height: 0, offset: 0, progress: 0} });
+    measure(item);
+
+    item.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      cancelHoverOpen();
+      if (active === item) {
+        clearTimeout(closeTimer);
+        return;
+      }
+      hoverItem = item;
+      openTimer = setTimeout(() => {
+        if (hoverItem !== item) return;
+        hoverItem = null;
+        const activeContent = active && states.get(active).content;
+        if (item.matches(':hover') && !activeContent?.contains(document.activeElement)) open(item);
+      }, hoverDelay);
+    });
+    item.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'mouse') return;
+      if (hoverItem === item) cancelHoverOpen();
+      if (active !== item || item.contains(document.activeElement)) return;
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        if (active === item && !item.contains(document.activeElement) && !item.matches(':hover')) closeActive();
+      }, 150);
+    });
+    item.addEventListener('pointercancel', () => { if (hoverItem === item) cancelHoverOpen(); });
+    button.addEventListener('click', () => open(item));
+    item.addEventListener('focusin', () => open(item));
+    item.addEventListener('focusout', () => setTimeout(() => {
+      if (active === item && !item.contains(document.activeElement) && !item.matches(':hover')) closeActive();
+    }, 0));
+    new ResizeObserver(() => { if (active === item) measure(item); }).observe(content);
   });
-  document.addEventListener('pointerdown',e=>{if(active&&!active.contains(e.target))close();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){const b=active.querySelector('.fluid-trigger');b.focus();close();}});
+  document.addEventListener('pointerdown', event => {
+    cancelHoverOpen();
+    if (active && !active.contains(event.target)) closeActive();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    cancelHoverOpen();
+    if (!active) return;
+    states.get(active).button.focus();
+    closeActive();
+  });
+  window.addEventListener('blur', cancelHoverOpen);
   window.addEventListener('resize', () => items.forEach(item => measure(item, true)));
-  reduced.addEventListener('change',animate);
+  reduced.addEventListener('change', () => items.forEach(item => measure(item)));
   // 原有范围应用逻辑保持不变：应用自定义范围前先切到该模式。
   document.getElementById('startScope').addEventListener('click',()=>document.getElementById('modeCustom').click(),true);
   ['modeBasic','startScope','applyRange'].forEach(id=>document.getElementById(id).addEventListener('click',()=>{close();document.getElementById('answer').focus();}));
@@ -6874,7 +7328,13 @@ loadPrefs();loadState();start();saveState();setInterval(updateClock,100);
   function updateScopeStatus() {
     const actual=document.getElementById('currentScope');
     const label=applied.mode==='basic'?'基础模式 · 全部词汇':applied.units.map(key => unitLabel(key).replaceAll(' ', '\u00a0')).join('、');
-    actual.textContent=dueMode?'正在练习：今日到期复习 · '+pool.length+' 词':retryMode?'正在重练 · '+wrongPool.length+' 个待掌握词':'正在练习：'+label+' · '+applied.count+'\u00a0词';
+    const complete = !retryMode && !dueMode && applied.mode === 'custom' && allCustomUnitsComplete(customUnitProgress());
+    const roundStat = document.getElementById('roundProgressStat');
+    roundStat.hidden = complete;
+    roundStat.parentElement.classList.toggle('scope-complete', complete);
+    actual.textContent = dueMode ? '正在练习：今日到期复习 · '+pool.length+' 词'
+      : retryMode ? '正在重练 · '+wrongPool.length+' 个待掌握词'
+      : complete ? label+' 已完成' : '正在练习：'+label+' · '+applied.count+'\u00a0词';
     items.forEach(item=>{
       const selected=!retryMode&&!dueMode&&item.dataset.panel===applied.mode;
       item.classList.toggle('is-current',selected);
@@ -6884,7 +7344,7 @@ loadPrefs();loadState();start();saveState();setInterval(updateClock,100);
     const pending=applied.mode!=='custom'||JSON.stringify([...scopeUnits].sort())!==JSON.stringify([...applied.units].sort());
     const draft=document.getElementById('draftStatus');
     const n=spellingCount(validWords().filter(w=>scopeUnits.includes(unitKeyOf(w))));
-    draft.textContent=n===0?'尚未选择单元':pending?'待应用：'+scopeRangeText()+' · '+n+' 词':'当前范围已应用 · '+n+' 词';
+    draft.textContent=n===0?'尚未选择单元':pending?'待应用：'+scopeRangeText()+' · '+n+' 词':complete?'当前范围已完成 · '+n+' 词':'当前范围已应用 · '+n+' 词';
     draft.classList.toggle('pending',pending);
     elModeBasic.textContent=!retryMode&&applied.mode==='basic'?'当前使用基础模式':'切换到基础模式';
     elModeCustom.textContent=scopeMode==='custom'?'正在编辑自定义范围':'编辑自定义范围';
@@ -6898,6 +7358,7 @@ loadPrefs();loadState();start();saveState();setInterval(updateClock,100);
   const scopeObserver=new MutationObserver(updateScopeStatus);
   scopeObserver.observe(elScopeHint,{childList:true});
   scopeObserver.observe(elModeText,{childList:true});
+  scopeObserver.observe(document.getElementById('unitProgress'),{childList:true});
   scopeObserver.observe(document.getElementById('retryBadge'),{childList:true});
   elBtnClear.addEventListener('click',()=>{if(statTotal===0&&wrongPool.length===0)captureApplied();});
   updateScopeStatus();
