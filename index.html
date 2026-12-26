@@ -1552,10 +1552,7 @@ body,button,input,select { font-family:var(--ui-font); }
 .fluid-item.is-current .fluid-shell { --morph-border:var(--accent-border); }
 .fluid-content { padding-top:9px; }
 .fluid-content p { margin:4px 0 18px; }
-#scopeHint { display:none; }
 #currentScope { text-align:right; max-width:75%; color:var(--muted); }
-.draft-status { margin:14px 0 0; padding:9px 12px; border:1px solid var(--line); border-radius:9px; font-size:13px; line-height:1.6; color:var(--muted); }
-.draft-status.pending { border-style:dashed; color:var(--accent-text); background:var(--tint); }
 .btn:hover { background:var(--accent-hover); }
 .theme-option[aria-pressed="true"] { border-color:var(--accent-border); box-shadow:inset 0 0 0 1px var(--accent-border); background:var(--tint); color:var(--accent-text); }
 .unit-chip.on,.chip.on { background:var(--tint); color:var(--accent-text); border-color:var(--accent-border); }
@@ -2212,6 +2209,16 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
   gap: 6px;
   margin: 0 0 10px;
 }
+#scopeRule {margin:0 0 5px; font-size:13px; color:var(--muted); line-height:1.55;}
+#unitProgress .exam-summary {
+  flex:1 1 100%; min-width:0; display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:4px 12px; font:inherit; font-size:14px; font-variant-numeric:tabular-nums;
+}
+.exam-summary strong { color:var(--accent-text); }
+.exam-summary span { font-size:13px; color:var(--muted); }
+.exam-meter { flex:1 1 100%; height:6px; border-radius:10px; overflow:hidden; background:var(--line); }
+.exam-meter span { display:block; height:100%; background:var(--accent); border-radius:inherit; }
+#unitProgress .unit-progress-chip.is-done {background:var(--accent);color:var(--on-accent,white);}
 .unit-progress-chip {
   padding: 4px 10px;
   border: 1px solid var(--line);
@@ -2234,6 +2241,84 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
 .passed-list li { display: grid; gap: 3px; padding-block: 7px; border-top: 1px solid var(--line); font-size: 13px; }
 .passed-list li span { color: var(--muted); }
 #tip .letters { white-space: normal; overflow-wrap: anywhere; }
+</style>
+<style>
+#hintButton.hint-reminder { border-color:var(--accent); box-shadow:0 0 0 2px var(--soft); }
+#questionClue { color:var(--muted); text-align:center; font-size:14px; margin:4px 0 8px; }
+#pageStack { position:relative; isolation:isolate; }
+.study-page { display:flow-root; }
+#pageStack.turning { overflow:clip; overflow-anchor:none; }
+#pageStack.turning > .study-page { transform-origin:50% 40%; }
+.turn-front, .turn-fold {
+  position:absolute;
+  inset:0 auto auto 0;
+  width:100%;
+  pointer-events:none;
+}
+.turn-front { background:var(--surface); z-index:1; }
+.turn-fold { z-index:2; }
+.feedback.show:has(.round-review) { min-height:88px; height:auto; }
+.feedback.show:has(.round-review) .text { max-height:none; }
+.feedback .fb-actions .round-review { white-space:nowrap; }
+@media(max-width:440px) {
+  .feedback.show:has(.round-review) { flex-direction:column; align-items:stretch; text-align:center; }
+  .feedback .fb-actions:has(.round-review) { justify-content:center; }
+}
+</style>
+<style>
+#fluid-custom { container-type:inline-size; }
+#fluid-custom #scopePanel { margin:0; padding:0; border:0; }
+.scope-tabs {
+  position:relative; display:grid; grid-template-columns:1fr 1fr;
+  padding:4px; border:1px solid var(--line); border-radius:15px; background:var(--soft);
+}
+.scope-tabs::before {
+  content:""; position:absolute; inset:4px auto 4px 4px; width:calc(50% - 4px);
+  background:var(--accent); border-radius:11px;
+  transition:transform .34s cubic-bezier(.2,.8,.22,1);
+}
+.scope-tabs:has(#rangeTab[aria-selected="true"])::before { transform:translateX(100%); }
+.scope-tabs button {
+  position:relative; padding:10px 4px; border:0; border-radius:11px;
+  background:transparent; color:var(--muted); cursor:pointer; font:600 14px var(--ui-font);
+}
+.scope-tabs button[aria-selected="true"] { color:var(--on-accent); }
+#scopePanel [role="tabpanel"] { margin:14px 0; }
+#unitChips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+#unitChips .unit-chip {
+  min-width:0; min-height:43px; padding:8px 10px; justify-content:space-between;
+  gap:4px; background:var(--surface); border-radius:11px; font-size:14px;
+}
+#unitChips .unit-chip:hover { border-color:var(--accent-border); background:var(--soft); }
+#unitChips .unit-chip.on {
+  background:var(--tint); border-color:var(--accent-border);
+  box-shadow:inset 0 0 0 1px var(--accent-border);
+}
+#unitChips .uc-count { font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#rangePane { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px; align-items:end; }
+#rangePane label { min-width:0; display:grid; gap:7px; color:var(--muted); font-size:13px; }
+#rangePane select {
+  appearance:auto; min-width:0; width:100%; min-height:43px; margin:0;
+  font-size:14px; padding:8px 10px; background:var(--surface); color:var(--ink);
+}
+#rangePane .scope-arrow { line-height:43px; font-size:18px; color:var(--muted); }
+.scope-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#draftStatus { min-width:0; font-size:13px; line-height:1.6; color:var(--muted); overflow-wrap:anywhere; }
+#draftStatus strong { display:block; color:var(--accent-text); font-size:14px; }
+#startScope { width:auto; flex:none; padding:11px 18px; font-size:14px; }
+#passedUnitDetails { margin-top:15px; }
+@container (max-width:390px) {
+  #unitChips { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #rangePane { gap:6px; }
+  #rangePane select { padding-inline:6px; }
+}
+@container (max-width:280px) {
+  #unitChips .unit-chip { flex-direction:column; justify-content:center; padding:6px 3px; gap:2px; }
+  .scope-actions { flex-direction:column; align-items:stretch; gap:8px; text-align:center; }
+  #rangePane { grid-template-columns:1fr; gap:10px; }
+  #rangePane .scope-arrow { display:none; }
+}
+@media(prefers-reduced-motion:reduce) { .scope-tabs::before { transition:none; } }
 </style>
 </head>
 <body>
@@ -2415,42 +2500,47 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
   </div>
 <div class="learning-strip"><span>今日已练<strong id="todayCount">0</strong></span><span>独立答对率<strong id="todayIndependent">—</strong></span><button class="chip" type="button" id="dueButton">今日待复习 <span id="dueCount">0</span></button><button class="chip" type="button" id="archiveButton">学习档案</button></div><p class="learning-notice" id="learningNotice" role="status"></p></div>
 
-<section class="card" id="modeCard" aria-label="模式与设置"><div class="mode-heading"><h2 class="section-caption">模式与设置</h2><span class="scope-hint" id="currentScope" role="status"></span><span class="scope-hint" id="scopeHint" hidden>全部 280 词</span></div><span id="segThumb" hidden></span><div class="practice-options">
+<section class="card" id="modeCard" aria-label="模式与设置"><div class="mode-heading"><h2 class="section-caption">模式与设置</h2><span class="scope-hint" id="currentScope" role="status"></span></div><span id="segThumb" hidden></span><div class="practice-options">
 <label>练习节奏<select id="paceSelect"><option value="relaxed">轻松练习</option><option value="challenge">限时挑战</option></select></label>
 <label>出题方式<select id="kindSelect"><option value="meaning">看义拼写</option><option value="listen">听音拼写</option></select></label>
 <label id="timeLimitWrap" hidden>每题时长<select id="timeLimit"><option value="20">20 秒</option><option value="30">30 秒</option><option value="60">60 秒</option></select></label>
-</div><div class="fluid-rail"><div class="fluid-item" data-panel="basic"><div class="fluid-shell"><button class="fluid-trigger" type="button" aria-expanded="false" aria-controls="fluid-basic"><span class="trigger-label">基础模式</span><span class="current-badge" hidden>使用中</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg></span></button><div class="fluid-content" id="fluid-basic" inert><p>在全部单元练习。每组分两遍，同一拼写每遍只出一次。<br>每 10 题回顾本轮错题。</p><button type="button" class="btn" id="modeBasic">切换到基础模式</button>
+</div><div class="fluid-rail"><div class="fluid-item" data-panel="basic"><div class="fluid-shell"><button class="fluid-trigger" type="button" aria-expanded="false" aria-controls="fluid-basic"><span class="trigger-label">基础模式</span><span class="current-badge" hidden>使用中</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg></span></button><div class="fluid-content" id="fluid-basic" inert><p id="basicRule"></p><button type="button" class="btn" id="modeBasic">切换到基础模式</button>
   <details class="passed-unit" id="basicPassedUnitDetails">
-    <summary>两遍通过词汇</summary>
-    <p class="passed-rule">同一组里，两遍都答对即通过。订正不计入。</p>
+    <summary>本次抽考已过关词汇</summary>
+    <p class="passed-rule">按抽中的拼写统计，英美拼写均可。提示、听音和当场订正不计入独立拼对次数。</p>
     <label for="basicPassedUnit">查看单元<select class="mini-select" id="basicPassedUnit"></select></label>
     <p class="passed-status" id="basicPassedUnitStatus" role="status"></p>
     <p id="basicPassedUnitEmpty">这个单元还没有通过的词。</p>
     <ul class="passed-list" id="basicPassedUnitList"></ul>
-  </details></div></div></div><div class="fluid-item" data-panel="custom"><div class="fluid-shell"><button class="fluid-trigger" type="button" aria-expanded="false" aria-controls="fluid-custom"><span class="trigger-label">自定义模式</span><span class="current-badge" hidden>使用中</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg></span></button><div class="fluid-content" id="fluid-custom" inert><p>按单元或连续区间选择词汇，点击「开始练习」应用。</p><button type="button" class="chip" id="modeCustom">选择自定义模式</button><div class="draft-status" id="draftStatus" role="status"></div><details class="passed-unit" id="passedUnitDetails">
-    <summary>已过关词汇</summary>
-    <p class="passed-rule">答对的词会计入过关。重新答错的词可通过重练再次过关。</p>
+  </details></div></div></div><div class="fluid-item" data-panel="custom"><div class="fluid-shell"><button class="fluid-trigger" type="button" aria-expanded="false" aria-controls="fluid-custom"><span class="trigger-label">自定义模式</span><span class="current-badge" hidden>使用中</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg></span></button><div class="fluid-content" id="fluid-custom" inert>
+  <div class="scope-panel" id="scopePanel">
+    <div class="scope-tabs" role="tablist" aria-label="选择练习范围的方式">
+      <button type="button" role="tab" id="unitsTab" aria-controls="unitsPane" aria-selected="true">按单元选</button>
+      <button type="button" role="tab" id="rangeTab" aria-controls="rangePane" aria-selected="false" tabindex="-1">按区间选</button>
+    </div>
+    <div role="tabpanel" id="unitsPane" aria-labelledby="unitsTab">
+      <div class="unit-chips" id="unitChips" role="group" aria-label="选择单元，可多选"></div>
+    </div>
+    <div role="tabpanel" id="rangePane" aria-labelledby="rangeTab" hidden>
+      <label>起始单元<select class="mini-select" id="rangeFrom"></select></label>
+      <span class="scope-arrow" aria-hidden="true">→</span>
+      <label>结束单元<select class="mini-select" id="rangeTo"></select></label>
+    </div>
+    <p id="scopeRule">区间只含正式单元。Test paper 可在「按单元选」中单独勾选。</p>
+    <div class="scope-actions">
+      <div id="draftStatus" role="status" aria-atomic="true"></div>
+      <button type="button" class="btn btn-mini" id="startScope" disabled>开始练习</button>
+    </div>
+  </div>
+  <details class="passed-unit" id="passedUnitDetails">
+    <summary>本组已过关词汇</summary>
+    <p class="passed-rule">每词独立拼对两次，答错后重新累计。跨单元同拼写在本组只算一次。提示、听音、同义表达和当场订正不计入独立拼对次数。</p>
     <label for="passedUnit">查看单元<select class="mini-select" id="passedUnit"></select></label>
     <p class="passed-status" id="passedUnitStatus" role="status"></p>
     <p id="passedUnitEmpty">这个单元还没有过关的词。</p>
     <ul class="passed-list" id="passedUnitList"></ul>
   </details>
-  <div class="scope-panel" id="scopePanel">
-    <div class="scope-line">
-      <span class="scope-label">单元</span>
-      <div class="unit-chips" id="unitChips"></div>
-    </div>
-
-    <div class="scope-line">
-      <span class="scope-label">区间</span>
-      <select class="mini-select" id="rangeFrom" aria-label="起始单元"></select>
-      <span class="scope-arrow">→</span>
-      <select class="mini-select" id="rangeTo" aria-label="结束单元"></select>
-      <button type="button" class="chip chip-sm" id="applyRange">应用区间</button>
-      <span class="scope-count" id="scopeCount">已选 0 词</span>
-      <button type="button" class="btn btn-mini" id="startScope">开始练习</button>
-    </div>
-  </div></div></div></div><div class="fluid-item" data-panel="settings"><div class="fluid-shell"><button class="fluid-trigger" type="button" aria-expanded="false" aria-controls="fluid-settings"><span class="trigger-label">设置</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg></span></button><div class="fluid-content" id="fluid-settings" inert><p>选择明暗外观，或调配自己的主题色。</p><div class="theme-options"><button type="button" class="theme-option" data-theme-choice="light" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>白天模式</button><button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>黑夜模式</button></div><label class="color-control" for="themeColor">自定义主题色<input type="color" id="themeColor" value="#285b51"></label><label class="breeze-control" for="windowBreeze"><span>窗帘微风<small id="breezeStatus">开启背景飘动，可随时暂停</small></span><select id="windowBreeze" aria-describedby="breezeStatus"><option value="auto">跟随系统</option><option value="on">始终开启</option><option value="off">关闭</option></select></label><div class="theme-foot"><span id="themeSave" role="status">在此浏览器记住你的偏好</span><button class="chip" type="button" id="themeReset">恢复默认</button></div></div></div></div></div></section>
+</div></div></div><div class="fluid-item" data-panel="settings"><div class="fluid-shell"><button class="fluid-trigger" type="button" aria-expanded="false" aria-controls="fluid-settings"><span class="trigger-label">设置</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg></span></button><div class="fluid-content" id="fluid-settings" inert><p>选择明暗外观，或调配自己的主题色。</p><div class="theme-options"><button type="button" class="theme-option" data-theme-choice="light" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>白天模式</button><button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>黑夜模式</button></div><label class="color-control" for="themeColor">自定义主题色<input type="color" id="themeColor" value="#285b51"></label><label class="breeze-control" for="windowBreeze"><span>窗帘微风<small id="breezeStatus">开启背景飘动，可随时暂停</small></span><select id="windowBreeze" aria-describedby="breezeStatus"><option value="auto">跟随系统</option><option value="on">始终开启</option><option value="off">关闭</option></select></label><div class="theme-foot"><span id="themeSave" role="status">在此浏览器记住你的偏好</span><button class="chip" type="button" id="themeReset">恢复默认</button></div></div></div></div></div></section>
 <!-- 主卡片 -->
 <div class="card" id="quizCard">
 <div id="correctionLayer" class="correction-layer" hidden><div class="correction-sheet" role="dialog" aria-modal="true" aria-labelledby="correctionTitle" aria-describedby="correctionWord correctionMeaning"><img class="correction-mascot" src="data:image/webp;base64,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" alt="" width="104" height="104" decoding="async"><h2 id="correctionTitle">再认识一下这个词</h2><div id="correctionReference"><p class="correction-word" id="correctionWord"></p><p class="correction-meaning" id="correctionMeaning"></p><p class="correction-mine" id="correctionMine"></p><div id="spellingDiff"></div><div id="correctionExample" class="correction-example"></div></div>
@@ -2473,7 +2563,7 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
 
     <div id="unitProgress" role="status" hidden></div>
 
-    <!-- 滑动面板：整块题目区一起做左右平移翻页 -->
+    <!-- 切题时仅翻动题面，单元进度和底部操作保留在原位。 -->
     <section class="practice-complete" id="practiceComplete" aria-labelledby="practiceCompleteTitle" hidden>
       <h2 id="practiceCompleteTitle">本组练习完成</h2>
       <p id="practiceCompleteSummary"></p>
@@ -2484,6 +2574,8 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
       <p id="challengeLength"></p>
       <button type="button" class="btn" id="startChallenge">开始挑战</button>
     </div>
+    <div id="pageStack">
+    <div class="study-page" id="studyPage">
     <div class="stage" id="stage">
       <div class="panel" id="panel">
 
@@ -2493,8 +2585,9 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
           <span class="q-pos" id="pos"></span>
           <span class="q-word" id="question">—</span>
         </div>
+        <p id="questionClue" hidden></p>
 
-        <!-- 自动提示：10 秒无输入后出现 -->
+        <!-- 限时过半仅提醒可以请求提示 -->
         <div class="question-tools"><span id="practiceRunProgress" hidden></span><span id="timerLabel">不限时 · 慢慢想</span><button type="button" class="chip" id="hintButton">给我一点提示</button><button type="button" class="chip" id="listenQuestion" hidden>播放单词</button></div><span id="attemptTag">独立作答</span><p id="audioStatus" role="status"></p><div class="tip-slot">
           <div class="tip" id="tip"></div>
         </div>
@@ -2524,6 +2617,8 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
     </div>
 
     <div id="answerLearning" class="answer-learning" hidden></div>
+    </div>
+    </div>
 <!-- 底部：左侧「跳过」，右侧「重新开始」 -->
     <div class="foot" id="practiceFoot">
       <button type="button" class="btn ghost" id="skip">跳过</button>
@@ -2534,7 +2629,7 @@ html[data-window-breeze="off"] .window-curtain { animation: none; }
 </div>
 
 
-<!-- 错题本弹窗：每答满 10 题自动弹出一次 -->
+<!-- 第十题的结果由用户确认后，再进入本轮回顾。 -->
 <div class="modal-mask" id="wrongBook">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wbTitle">
     <h2 class="modal-title" id="wbTitle">错题本</h2>
@@ -2710,6 +2805,7 @@ const WORDS = [
   {
     "cn": "身陷困境的；被围困的",
     "en": "beleaguered",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U3",
     "legacy": [
@@ -2722,6 +2818,7 @@ const WORDS = [
   {
     "cn": "批评家（复数）",
     "en": "critics",
+    "formHint": "请用复数",
     "pos": "n.",
     "u": "U3",
     "legacy": [
@@ -2859,6 +2956,7 @@ const WORDS = [
   {
     "cn": "嵌入的",
     "en": "embedded",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U3",
     "legacy": [
@@ -2955,6 +3053,7 @@ const WORDS = [
   {
     "cn": "丢弃的",
     "en": "discarded",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U3",
     "legacy": [
@@ -3207,6 +3306,7 @@ const WORDS = [
   {
     "cn": "入迷的",
     "en": "entranced",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U3",
     "legacy": [
@@ -3219,6 +3319,7 @@ const WORDS = [
   {
     "cn": "连接的",
     "en": "interlocking",
+    "formHint": "形容词用 -ing 形式",
     "pos": "adj.",
     "u": "U3",
     "legacy": [
@@ -3267,6 +3368,7 @@ const WORDS = [
   {
     "cn": "独立的",
     "en": "detached",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U3",
     "legacy": [
@@ -3291,6 +3393,7 @@ const WORDS = [
   {
     "cn": "非常有趣的",
     "en": "intriguing",
+    "formHint": "形容词用 -ing 形式",
     "pos": "adj.",
     "u": "U3",
     "legacy": [
@@ -3363,6 +3466,7 @@ const WORDS = [
   {
     "cn": "鳞片（复数）",
     "en": "scales",
+    "formHint": "请用复数",
     "pos": "n.",
     "u": "U3",
     "legacy": [
@@ -3411,6 +3515,7 @@ const WORDS = [
   {
     "cn": "受尊崇的",
     "en": "revered",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U3",
     "legacy": [
@@ -3471,6 +3576,7 @@ const WORDS = [
   {
     "cn": "内向的",
     "en": "introverted",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U3",
     "legacy": [
@@ -3483,6 +3589,7 @@ const WORDS = [
   {
     "cn": "外向的",
     "en": "extroverted",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U3",
     "answers": [
@@ -3630,6 +3737,7 @@ const WORDS = [
   {
     "cn": "巨石（复数）",
     "en": "boulders",
+    "formHint": "请用复数",
     "pos": "n.",
     "u": "U3",
     "legacy": [
@@ -3654,6 +3762,7 @@ const WORDS = [
   {
     "cn": "发炎的",
     "en": "inflamed",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U3",
     "legacy": [
@@ -3940,6 +4049,7 @@ const WORDS = [
   {
     "cn": "分散的",
     "en": "decentralized",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U5",
     "answers": [
@@ -3957,6 +4067,7 @@ const WORDS = [
   {
     "cn": "分布的；分布式的",
     "en": "distributed",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U5",
     "legacy": [
@@ -4065,6 +4176,7 @@ const WORDS = [
   {
     "cn": "无人的",
     "en": "unmanned",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U5",
     "legacy": [
@@ -4101,6 +4213,7 @@ const WORDS = [
   {
     "cn": "简单的经验法则",
     "en": "simple rules of thumb",
+    "formHint": "rule 用复数",
     "pos": "phr.",
     "u": "U5",
     "legacy": [
@@ -4113,6 +4226,7 @@ const WORDS = [
   {
     "cn": "开辟道路",
     "en": "blazing the trail",
+    "formHint": "动词用 -ing 形式",
     "pos": "phr.",
     "u": "U5",
     "legacy": [
@@ -4137,6 +4251,7 @@ const WORDS = [
   {
     "cn": "一时的风尚（复数）",
     "en": "fads",
+    "formHint": "请用复数",
     "pos": "n.",
     "u": "U5",
     "legacy": [
@@ -4274,6 +4389,7 @@ const WORDS = [
   {
     "cn": "对应物；等价物（复数）",
     "en": "equivalents",
+    "formHint": "请用复数",
     "pos": "n.",
     "u": "U6",
     "legacy": [
@@ -4395,6 +4511,7 @@ const WORDS = [
   {
     "cn": "取自；源于",
     "en": "drawn from",
+    "formHint": "用过去分词短语",
     "pos": "phr.",
     "u": "U6",
     "legacy": [
@@ -4751,6 +4868,7 @@ const WORDS = [
   {
     "cn": "仔细研读",
     "en": "poring over",
+    "formHint": "动词用 -ing 形式",
     "pos": "phr.",
     "u": "U6",
     "legacy": [
@@ -4763,6 +4881,7 @@ const WORDS = [
   {
     "cn": "隐蔽的角落；缝隙",
     "en": "nooks and crannies",
+    "formHint": "两个名词均用复数",
     "pos": "phr.",
     "u": "U6",
     "legacy": [
@@ -4811,6 +4930,7 @@ const WORDS = [
   {
     "cn": "着色的",
     "en": "stained",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U6",
     "legacy": [
@@ -4823,6 +4943,7 @@ const WORDS = [
   {
     "cn": "被解剖的；被仔细剖析的",
     "en": "dissected",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U6",
     "legacy": [
@@ -4987,6 +5108,7 @@ const WORDS = [
   {
     "cn": "冷淡地说；不动声色地说",
     "en": "said drily",
+    "formHint": "动词用过去式",
     "pos": "phr.",
     "u": "U8",
     "answers": [
@@ -5016,6 +5138,7 @@ const WORDS = [
   {
     "cn": "夸大的",
     "en": "exaggerated",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U8",
     "legacy": [
@@ -5040,6 +5163,7 @@ const WORDS = [
   {
     "cn": "以趣事逗乐（过去式）",
     "en": "regaled",
+    "formHint": "请用过去式",
     "pos": "v.",
     "u": "U8",
     "legacy": [
@@ -5052,6 +5176,7 @@ const WORDS = [
   {
     "cn": "削弱；逐渐损害（过去式）",
     "en": "undermined",
+    "formHint": "请用过去式",
     "pos": "v.",
     "u": "U8",
     "legacy": [
@@ -5064,6 +5189,7 @@ const WORDS = [
   {
     "cn": "围绕房间排列",
     "en": "ringing the room",
+    "formHint": "动词用 -ing 形式",
     "pos": "phr.",
     "u": "U8",
     "legacy": [
@@ -5088,6 +5214,7 @@ const WORDS = [
   {
     "cn": "仔细搜寻；仔细梳理（过去式）",
     "en": "combed through",
+    "formHint": "动词用过去式",
     "pos": "phr.",
     "u": "U8",
     "legacy": [
@@ -5148,6 +5275,7 @@ const WORDS = [
   {
     "cn": "家谱；血统（复数）",
     "en": "pedigrees",
+    "formHint": "请用复数",
     "pos": "n.",
     "u": "U8",
     "legacy": [
@@ -5292,6 +5420,7 @@ const WORDS = [
   {
     "cn": "未解决的,难理解的",
     "en": "unfathomed",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "U8",
     "legacy": [
@@ -5331,6 +5460,7 @@ const WORDS = [
   {
     "cn": "史无前例的",
     "en": "unprecedented",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "TP",
     "legacy": [
@@ -5343,6 +5473,7 @@ const WORDS = [
   {
     "cn": "利用",
     "en": "exploited",
+    "formHint": "请用过去式",
     "pos": "v.",
     "u": "TP",
     "legacy": [
@@ -5403,6 +5534,7 @@ const WORDS = [
   {
     "cn": "被固定住的；无法移动的",
     "en": "immobilized",
+    "formHint": "形容词用 -ed 形式",
     "pos": "adj.",
     "u": "TP",
     "legacy": [
@@ -5695,6 +5827,7 @@ const WORDS = [
   },
   {
     "en": "reassuring",
+    "formHint": "形容词用 -ing 形式",
     "cn": "令人安心的",
     "pos": "adj.",
     "u": "U9",
@@ -5767,6 +5900,7 @@ const WORDS = [
   },
   {
     "en": "paralyzed",
+    "formHint": "形容词用 -ed 形式",
     "cn": "瘫痪的；无法动弹的",
     "pos": "adj.",
     "u": "U9",
@@ -5784,6 +5918,7 @@ const WORDS = [
   },
   {
     "en": "duped",
+    "formHint": "请用过去式",
     "cn": "欺骗（dupe 的过去式和过去分词）",
     "pos": "v.",
     "u": "U9",
@@ -5796,6 +5931,7 @@ const WORDS = [
   },
   {
     "en": "programmed",
+    "formHint": "请用过去式",
     "cn": "设定；编程（过去式和过去分词）",
     "pos": "v.",
     "u": "U9",
@@ -5837,6 +5973,7 @@ const WORDS = [
   },
   {
     "en": "contradicted",
+    "formHint": "请用过去式",
     "cn": "反驳；与……相矛盾（过去式和过去分词）",
     "pos": "v.",
     "u": "U9",
@@ -5921,6 +6058,7 @@ const WORDS = [
   },
   {
     "en": "preexisting",
+    "formHint": "形容词用 -ing 形式",
     "cn": "先前存在的",
     "pos": "adj.",
     "u": "U9",
@@ -6061,6 +6199,12 @@ const Learning = (() => {
   function validDay(value) { if(typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const [y,m,d]=value.split('-').map(Number); return y>=2000 && y<=2200 && day(new Date(y,m-1,d,12))===value; }
   const accepted = w => [...new Set([w.en,...(w.answers||[])].map(norm))];
   const matches = (value,w,kind='meaning') => (kind==='listen' ? [norm(w.en), ...(w.spellingVariants||[]).map(norm)] : accepted(w)).includes(norm(value));
+  function independentTarget(event, word) {
+    if (!word || event.result !== 'right' || event.kind === 'listen' || event.hint || event.heard) return false;
+    if (typeof event.target === 'boolean') return event.target;
+    // Old events lack the submitted spelling. Only infer what the old answer list proves.
+    return accepted(word).every(answer => matches(answer, word, 'listen'));
+  }
   function empty() { return {schema:2, epoch:0, legacy:{right:0,wrong:0,wrongs:[],day:day()}, events:[]}; }
   function merge(a,b) {
     if(a.epoch !== b.epoch) return structuredClone(a.epoch>b.epoch?a:b);
@@ -6070,14 +6214,23 @@ const Learning = (() => {
     b.legacy.wrongs.forEach(w=>{const old=wrongs.get(w.key); if(!old||old.miss<w.miss)wrongs.set(w.key,{...w});});
     return {schema:2,epoch:a.epoch,legacy:{right:Math.max(a.legacy.right,b.legacy.right),wrong:Math.max(a.legacy.wrong,b.legacy.wrong),wrongs:[...wrongs.values()],day:a.legacy.day<b.legacy.day?a.legacy.day:b.legacy.day},events:[...events.values()].sort((x,y)=>x.at-y.at||x.id.localeCompare(y.id))};
   }
-  function progress(state) {
+  function progress(state, bank = new Map(WORDS.map(word => [key(word), word]))) {
     const result = new Map();
+    const slots = new Set();
     for(const w of state.legacy.wrongs) result.set(w.key,{key:w.key,stage:0,due:state.legacy.day,miss:w.miss,lastAdvance:null,seen:0});
     for(const e of [...state.events].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))) {
+      if (e.practice) {
+        const slot = e.practice.id + '/' + (e.practice.cycle ?? 0) + '/' + e.practice.position;
+        if (slots.has(slot)) continue;
+        slots.add(slot);
+      }
       const p=result.get(e.key)||{key:e.key,stage:0,due:e.day,miss:0,lastAdvance:null,seen:0};
+      const independent = independentTarget(e, bank.get(e.key));
+      if (e.result !== 'right') p.targetHits = 0;
+      else if (independent) p.targetHits = Math.min(2, (p.targetHits || 0) + 1);
       p.seen++;
       if(e.result!=='right') {p.stage=0;p.miss++;p.due=e.source==='due'?addDays(e.day,1):e.day;p.lastAdvance=null;}
-      else if(e.hint||e.heard) {
+      else if(!independent) {
         // Seeing/hearing the answer supports practice but never certifies mastery.
         if(p.stage===0)p.stage=1;
         if(p.due<=e.day)p.due=addDays(e.day,1);
@@ -6113,12 +6266,20 @@ const Learning = (() => {
     const events=input.events.map(e=>{
       if(!e||typeof e.id!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(e.id)||!keys.has(e.key)||!Number.isSafeInteger(e.at)||e.at<946684800000||e.at>Date.now()+300000||!validDay(e.day)||!['right','wrong','skip','timeout'].includes(e.result)||!['normal','retry','due'].includes(e.source)||!['meaning','listen'].includes(e.kind)||typeof e.hint!=='boolean'||typeof e.heard!=='boolean')fail();
       const event = {id:e.id,key:e.key,at:e.at,day:e.day,result:e.result,source:e.source,kind:e.kind,hint:e.hint,heard:e.heard};
+      if (e.target !== undefined) {
+        if (typeof e.target !== 'boolean' || e.result !== 'right') fail();
+        event.target = e.target;
+      }
       if (e.practice !== undefined) {
         const slot = e.practice;
         if (e.source !== 'normal' || !slot || typeof slot.id !== 'string' || !/^[a-zA-Z0-9_-]{8,100}$/.test(slot.id)
             || !integer(slot.size) || slot.size < 1 || slot.size > words.length
             || !integer(slot.position) || slot.position >= 2 * slot.size) fail();
         event.practice = { id: slot.id, position: slot.position, size: slot.size };
+        if (slot.cycle !== undefined) {
+          if (!integer(slot.cycle)) fail();
+          event.practice.cycle = slot.cycle;
+        }
       }
       return event;
     });
@@ -6138,7 +6299,7 @@ const Learning = (() => {
     }
     return out.reverse();
   }
-  return {norm,key,day,addDays,validDay,accepted,matches,empty,merge,progress,totals,migrate,validate,diff};
+  return {norm,key,day,addDays,validDay,accepted,matches,independentTarget,empty,merge,progress,totals,migrate,validate,diff};
 })();
 
 </script>
@@ -6185,136 +6346,134 @@ const elModeBanner = document.getElementById('modeBanner');
 const elModeText   = document.getElementById('modeText');
 const elModeExit   = document.getElementById('modeExit');
 const elModeBasic  = document.getElementById('modeBasic');
-const elModeCustom = document.getElementById('modeCustom');
 const elSegThumb   = document.getElementById('segThumb');
-const elScopeHint  = document.getElementById('scopeHint');
-const elScopePanel = document.getElementById('scopePanel');
+const unitTab = document.getElementById('unitsTab');
+const rangeTab = document.getElementById('rangeTab');
 const elUnitChips  = document.getElementById('unitChips');
 const elRangeFrom  = document.getElementById('rangeFrom');
 const elRangeTo    = document.getElementById('rangeTo');
-const elApplyRange = document.getElementById('applyRange');
-const elScopeCount = document.getElementById('scopeCount');
 const elStartScope = document.getElementById('startScope');
 
 /* Learning controller. Existing artwork, theme and fluid mode UI are retained. */
 const $ = id => document.getElementById(id);
 const STORE_KEY = 'ciji.learning.v2', LEGACY_KEY = 'ciji.progress.v1', PREF_KEY = 'ciji.practice.v1';
-const ROUND_SIZE = 10, TIMEOUT_DELAY = 20000, TIP_DELAY = 10000;
+const ROUND_SIZE = 10;
 const normalize = Learning.norm;
 let pool=[], index=0, current=null, answered=false, statTotal=0, statRight=0, statWrong=0;
-let roundCount=0, roundWrong=[], pendingNext=false, retryMode=false, retryPool=[], dueMode=false;
+let roundCount=0, roundWrong=[], retryMode=false, retryPool=[], dueMode=false;
+let pendingCompletion = false;
+let queueAfterRound = null;
 let wrongPool=[], wbMode='all', correctionOpen=false, correctionRoundDone=false, correcting=false;
 let usedTip=false, heardAudio=false, tipCount=0, listenReady=false, eventRecorded=false;
-let scopeMode='basic', scopeUnits=[], activeUnits=[], noticeTimer=null, speechToken=0;
+let scopeMode='basic', activeUnits=[], noticeTimer=null, speechToken=0;
+let scopePicker = 'units';
+let unitDraft = [];
+let rangeStart = '', rangeEnd = '';
 let state=Learning.empty(), progress=new Map(), prefs={pace:'relaxed',kind:'meaning',seconds:20};
 let saveFailed=false, pendingImport=null, importGeneration=0, questionSerial=0, windowFocused=true, speakingQuestion=false, dateShown=Learning.day();
 let challengeStarted = false;
 let clock={active:false,elapsed:0,last:performance.now(),paused:false,autoHint:false};
 const UNIT_ORDER=['U3','U5','U6','U8','U9','TP'];
 const WORD_MAP=new Map(WORDS.map(w=>[Learning.key(w),w]));
-function validWords(){return WORDS;}
 function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 /* Ordinary practice is two passes through the selected spellings. Review queues
    remain separate, and their answers cannot satisfy a unit pass. */
-const PRACTICE_KEY = 'ciji.practice-group.v1.';
-const DRAFT_KEY = 'ciji.practice-draft.v1.';
+const PRACTICE_KEY = 'ciji.practice-group.v2.';
+const DRAFT_KEY = 'ciji.practice-draft.v2.';
+const REVIEW_DRAFT_KEY = 'ciji.review-draft.v1';
+let reviewSession = null;
 const MAX_HINT_LETTERS = 3;
-const CUSTOM_RETRY_GAP = 3;
+const BASIC_FRACTION = 0.60;
+const isCourseUnit = unit => /^U\d+$/.test(unit);
+const courseWords = WORDS.filter(word => isCourseUnit(unitKeyOf(word)));
 const wordSpelling = word => Learning.norm(word.en);
 const wordIdentity = word => JSON.stringify([word.u, word.en, word.legacyPos ?? word.pos, word.cn]);
 
 let practiceRun = null;
 let practiceResults = new Map();
 let practiceFinished = false;
-let passedWords = new Set();
+let runHits = new Map();
+let runStorageFailed = false;
+const localRuns = new Map();
 const practiceDrafts = new Map();
 
 function spellingCount(words) {
   return new Set(words.map(wordSpelling)).size;
 }
 
-function shuffleWithSpacing(words, previous, minimumGap) {
-  const releaseAt = new Map();
-  for (let i = Math.max(0, previous.length - minimumGap + 1); i < previous.length; i++) {
-    releaseAt.set(wordSpelling(previous[i]), i + minimumGap - previous.length);
+// Scores belong to one frozen list. Only the long-term schedule is shared across lists.
+function targetSize(words, basic) {
+  const total = spellingCount(words);
+  return basic ? Math.ceil(total * BASIC_FRACTION) : total;
+}
+
+function recallWeight(word, today) {
+  const p = progress.get(Learning.key(word));
+  if (!p) return 2.5; // Reserve exposure for new vocabulary.
+  if (!p.stage) return 5 + Math.min(2, p.miss * .4);
+  const interval = [0,1,3,7][p.stage];
+  const daysLate = (Date.parse(today) - Date.parse(p.due)) / 86400000;
+  // Heuristic urgency relative to this learner's next review date, not a recall probability.
+  const urgency = Math.max(0, Math.min(2, 1 + daysLate / interval));
+  return .65 + 1.8 * urgency + (daysLate >= 0 ? 1 : 0) + Math.min(1.25, p.miss * .25);
+}
+
+function sampleByUnit(pairs, count) {
+  const groups = new Map();
+  for (const pair of pairs) {
+    const unit = unitKeyOf(pair.first);
+    if (!groups.has(unit)) groups.set(unit, []);
+    groups.get(unit).push(pair);
   }
-  const pending = words.map(word => ({word, at: releaseAt.get(wordSpelling(word)) ?? 0}));
-  pending.sort((a, b) => a.at - b.at);
-  const ready = [];
-  let next = 0;
-  return pending.map((_, position) => {
-    while (next < pending.length && pending[next].at <= position) ready.push(pending[next++].word);
-    // At most one still-blocked word per recent slot ensures at least one choice.
-    const choice = Math.floor(Math.random() * ready.length);
-    const word = ready[choice];
-    ready[choice] = ready.at(-1);
-    ready.pop();
-    return word;
+  // Largest remainders give an exact total without rounding down small units.
+  const slices = shuffle([...groups.values()]).map(items => {
+    const quota = items.length * count / pairs.length;
+    return {items, take: Math.floor(quota), remainder: quota % 1};
+  }).sort((a,b) => b.remainder - a.remainder);
+  const extras = count - slices.reduce((sum,g) => sum + g.take, 0);
+  return slices.flatMap(({items,take},i) => {
+    // Exponential keys give weighted sampling without replacement.
+    const ranked = items.map(pair => ({pair, rank: -Math.log(1 - Math.random()) / pair.weight}));
+    return ranked.sort((a,b) => a.rank - b.rank).slice(0, take + Number(i < extras)).map(x => x.pair);
   });
 }
 
-function buildPracticeDeck(words, previous = []) {
-  const bySpelling = new Map();
+function buildPracticeDeck(words, basic) {
+  const bySpelling = new Map(), today = Learning.day();
   for (const word of words) {
     const spelling = wordSpelling(word);
     if (!bySpelling.has(spelling)) bySpelling.set(spelling, []);
     bySpelling.get(spelling).push(word);
   }
-  const pairs = [...bySpelling.values()].map(variants => {
-    const [first, ...rest] = shuffle(variants);
-    // Give the same spelling a different sense on the second pass when available.
-    const second = rest.find(word => word.pos !== first.pos)
-      ?? rest.find(word => word.cn !== first.cn) ?? first;
-    return [first, second];
+  // One spelling occupies one place even when two units teach different senses.
+  let pairs = [...bySpelling.values()].map(variants => {
+    const [first,...rest] = shuffle(variants);
+    const second = rest.find(w => w.pos !== first.pos) ?? rest.find(w => w.cn !== first.cn) ?? first;
+    return {first, second, weight: Math.max(...variants.map(w => recallWeight(w,today)))};
   });
-  const count = pairs.length;
-  const gap = count <= 2 ? count : Math.min(count - 1, Math.ceil(count * 3 / 4));
-  const firstPass = shuffleWithSpacing(pairs.map(([word]) => word), previous, gap);
-  const secondPass = shuffleWithSpacing(pairs.map(([, word]) => word), firstPass, gap);
-  return firstPass.concat(secondPass);
-}
-
-function passedFromEvents(events, runId) {
-  const runs = new Map();
-  for (const event of events) {
-    const slot = event.practice;
-    if (event.source !== 'normal' || !slot || (runId && slot.id !== runId)) continue;
-    const word = WORD_MAP.get(event.key);
-    if (!word) continue;
-    const pairKey = `${slot.id}/${slot.size}/${wordSpelling(word)}`;
-    const pair = runs.get(pairKey) ?? [null, null];
-    const pass = Number(slot.position >= slot.size);
-    // Only the first answer to each scheduled appearance is eligible, even
-    // if the same group is open in two tabs or imported again.
-    const prior = pair[pass];
-    if (!prior || event.at < prior.at || (event.at === prior.at && event.id < prior.id)) pair[pass] = event;
-    runs.set(pairKey, pair);
-  }
-
-  const passed = new Set();
-  for (const [first, second] of runs.values()) {
-    if (first?.result === 'right' && second?.result === 'right') {
-      passed.add(first.key);
-      passed.add(second.key);
-    }
-  }
-  return passed;
+  if (basic) pairs = sampleByUnit(pairs, targetSize(words, true));
+  // Independent priorities for initial presentations and delayed recall.
+  const recent = new Set(state.events.slice(-4).map(e => WORD_MAP.get(e.key)).filter(Boolean).map(wordSpelling));
+  const first = pairs.map(({first,weight}) => ({
+    word:first, rank:-Math.log(1 - Math.random()) / Math.sqrt(weight) + (recent.has(wordSpelling(first)) ? 10 : 0)
+  })).sort((a,b) => a.rank - b.rank).map(x => x.word);
+  return first.concat(shuffle(pairs.map(pair => pair.second)));
 }
 
 function practiceScopeKey() {
-  return [...new Set(activeUnits)].sort().join(',') || 'all';
+  return [...new Set(activeUnits)].sort().join(',') || 'basic60';
 }
 
 function restorePracticeRun(scope, words) {
-  if (practiceRun?.scope === scope && practiceRun.epoch === state.epoch) return practiceRun;
+  const local = localRuns.get(scope);
+  if (local?.epoch === state.epoch) return local;
   const stored = storeRead(PRACTICE_KEY + scope);
   if (stored?.epoch !== state.epoch || typeof stored.id !== 'string'
       || !/^[a-zA-Z0-9_-]{8,100}$/.test(stored.id)
       || !Array.isArray(stored.entries) || !stored.entries.length
-      || stored.entries.length % 2 !== 0 || stored.entries.length > words.length * 2) return null;
+      || stored.entries.length !== 2 * targetSize(words, scope === 'basic60')
+      || !Number.isSafeInteger(stored.cycle) || stored.cycle < 0 || stored.cycle > 100000) return null;
 
-  // Keep the original two passes when the word bank grows. New words enter
-  // the next explicitly started group, preserving recorded slot positions.
   const size = stored.entries.length / 2;
   const selected = new Map(words.map(word => [wordIdentity(word), word]));
   const deck = stored.entries.map(entry => selected.get(entry));
@@ -6323,87 +6482,146 @@ function restorePracticeRun(scope, words) {
   const secondPass = new Set(deck.slice(size).map(wordSpelling));
   if (firstPass.size !== size || secondPass.size !== size
       || [...firstPass].some(spelling => !secondPass.has(spelling))) return null;
-  return { id: stored.id, epoch: stored.epoch, scope, deck };
+  const run = {id:stored.id, epoch:stored.epoch, cycle:stored.cycle, scope, deck};
+  localRuns.set(scope, run);
+  return run;
 }
 
 function newId() {
   return window.crypto?.randomUUID?.() ?? ('e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2));
 }
 
-function collectPracticeResults(run) {
-  const results = new Map();
-  for (const event of state.events) {
-    const slot = event.practice;
-    const word = slot && run.deck[slot.position];
-    if (word && slot.id === run.id && slot.size === run.deck.length / 2
-        && event.key === Learning.key(word) && !results.has(slot.position)) {
-      results.set(slot.position, event.result);
-    }
+function persistRun(run) {
+  localRuns.set(run.scope,run);
+  try {
+    localStorage.setItem(PRACTICE_KEY + run.scope, JSON.stringify({
+      id:run.id, epoch:run.epoch, cycle:run.cycle, entries:run.deck.map(wordIdentity)
+    }));
+    runStorageFailed = false;
+  } catch { runStorageFailed = true; }
+}
+
+// Replay only validated slots in this list. Different senses share a spelling score,
+// while Learning.progress retains separate long-term entries and review dates.
+function scoreRun(run) {
+  const hits = new Map(), results = new Map(), used = new Set();
+  if (!run || run.epoch !== state.epoch) return {hits, results};
+  const half = run.deck.length / 2;
+  for (const e of state.events) {
+    const s = e.practice;
+    if (!s || s.id !== run.id || s.size !== half || e.source !== 'normal') continue;
+    const word = run.deck[s.position], cycle = s.cycle ?? 0, slot = cycle + '/' + s.position;
+    if (cycle > run.cycle || !word || e.key !== Learning.key(word) || used.has(slot)) continue;
+    used.add(slot);
+    const spelling = wordSpelling(word), previous = hits.get(spelling) || 0;
+    if (previous >= 2) continue;
+    const independent = Learning.independentTarget(e,word);
+    hits.set(spelling, e.result === 'right' ? previous + Number(independent) : 0);
+    if (cycle === run.cycle) results.set(s.position, {result:e.result, ordinal:results.size, independent});
   }
-  return results;
+  return {hits, results};
 }
 
-function recentAnswerWords(limit) {
-  return state.events.slice(-limit).map(event => WORD_MAP.get(event.key)).filter(Boolean);
+function syncRunScore() {
+  ({hits:runHits, results:practiceResults} = scoreRun(practiceRun));
 }
 
-function chooseCustomPosition(preferredPosition) {
-  const units = customUnitProgress();
-  // Use answered questions, not skipped slots. A new group gets its first
-  // question from the freshly shuffled deck, even when there is only one word.
-  const recent = new Set(practiceResults.size ? recentAnswerWords(CUSTOM_RETRY_GAP).map(wordSpelling) : []);
-  const available = [];
-  for (let position = 0; position < pool.length; position++) {
-    const word = pool[position];
-    if (practiceResults.has(position) || hasPassedInScope(word, units) || recent.has(wordSpelling(word))) continue;
-    if (position === preferredPosition) return position;
-    available.push(position);
+function passedCount(hits = runHits) {
+  let count = 0;
+  for (const value of hits.values()) if (value === 2) count++;
+  return count;
+}
+function runComplete() {
+  return !!practiceRun && practiceRun.deck.length > 0 && passedCount() === practiceRun.deck.length / 2;
+}
+
+function choosePracticePosition(preferred) {
+  const size = pool.length / 2;
+  const first = new Map(pool.slice(0,size).map((word,i) => [wordSpelling(word),i]));
+  const recent = [...practiceResults.keys()].slice(-2).map(i => unitKeyOf(pool[i]));
+  const fresh = [], overdue = [], waiting = [];
+  const recallFloor = Math.max(1, Math.min(12, Math.floor(size * .4)));
+  for (let i=0; i<pool.length; i++) {
+    const spelling = wordSpelling(pool[i]);
+    if (practiceResults.has(i) || runHits.get(spelling) === 2) continue;
+    const previous = practiceResults.get(first.get(spelling));
+    if (i >= size && !previous) continue;
+    if (i === preferred) return i;
+    if (i < size) { fresh.push(i); continue; }
+    // Count actual intervening responses. Wrong or assisted items return earlier.
+    const elapsed = practiceResults.size - 1 - previous.ordinal;
+    // The second pass is independently shuffled. Its index fixes the delay
+    // across reloads, including in small sets where a uniform cap repeats the order.
+    const minGap = previous.independent ? recallFloor : Math.min(recallFloor,5);
+    const spread = previous.independent ? Math.ceil(size * .78) : 5;
+    const gap = minGap + ((i - size) % spread);
+    const item = {i, elapsed, minGap, late:elapsed - gap};
+    (item.late >= 0 ? overdue : waiting).push(item);
   }
-  const unseenSlot = available.find(position => position < pool.length / 2);
-  return unseenSlot ?? available[Math.floor(Math.random() * available.length)] ?? pool.length;
+  // When several reviews are due, use independent second-pass priorities to break ties.
+  // Keep enough unfinished pairs to space the last new word as well.
+  if (overdue.length && (!fresh.length || overdue.length + waiting.length > recallFloor)) {
+    return overdue.sort((a,b) => b.late - a.late)[0].i;
+  }
+  if (fresh.length) {
+    const other = recent.length === 2 && recent[0] === recent[1]
+      ? fresh.find(i => unitKeyOf(pool[i]) !== recent[0]) : undefined;
+    return other ?? fresh[0];
+  }
+  // Short lists and end-of-list: relax the delay rather than declaring a false pass.
+  const eligible = waiting.find(item => item.elapsed >= item.minGap);
+  if (eligible) return eligible.i;
+  // With just one unfinished spelling, let the learner take a break before the next attempt.
+  return waiting.sort((a,b) => b.elapsed - a.elapsed).find(item => item.elapsed > 0)?.i ?? pool.length;
 }
 
-function resumePractice(fresh = false) {
-  const words = scopeWords();
-  const scope = practiceScopeKey();
+function resumePractice(fresh = false, consolidate = false) {
+  queueAfterRound = null;
+  reviewSession = null;
+  try { sessionStorage.removeItem(REVIEW_DRAFT_KEY); } catch {}
+  const words = scopeWords(), scope = practiceScopeKey();
   practiceRun = fresh ? null : restorePracticeRun(scope, words);
   if (!practiceRun) {
-    const units = customUnitProgress();
-    const remaining = words.filter(word => !hasPassedInScope(word, units));
-    const previous = units.length && remaining.length ? recentAnswerWords(remaining.length) : pool.slice(0, index);
-    practiceRun = { id: newId(), epoch: state.epoch, scope, deck: buildPracticeDeck(remaining, previous) };
-    try {
-      localStorage.setItem(PRACTICE_KEY + scope, JSON.stringify({
-        id: practiceRun.id, epoch: practiceRun.epoch, entries: practiceRun.deck.map(wordIdentity),
-      }));
-    } catch {}
+    practiceRun = {id:newId(), epoch:state.epoch, cycle:0, scope, deck:buildPracticeDeck(words,!activeUnits.length)};
+    persistRun(practiceRun);
+  } else if (consolidate) {
+    // New answer slots, same list and pass counts. Only unfinished spellings can reappear.
+    practiceRun.cycle++;
+    persistRun(practiceRun);
   }
 
   retryMode = false;
   dueMode = false;
-  pendingNext = false;
+  pendingCompletion = false;
   pool = practiceRun.deck;
   index = 0;
-  practiceResults = collectPracticeResults(practiceRun);
+  syncRunScore();
   const recorded = [...practiceResults];
   roundCount = recorded.length % ROUND_SIZE;
   roundWrong = recorded.slice(recorded.length - roundCount)
-    .filter(([, result]) => result !== 'right').map(([position]) => pool[position]);
+    .filter(([, row]) => row.result !== 'right').map(([position]) => pool[position]);
   renderToolbar();
   const draft = readPracticeDraft();
-  nextQuestion(draft?.id === practiceRun.id ? draft.position : undefined);
+  nextQuestion(draft?.id === practiceRun.id && draft.cycle === practiceRun.cycle ? draft.position : undefined);
   updateStats();
 }
 
 function livePracticeSlot() {
   if (retryMode || dueMode || !practiceRun || pool !== practiceRun.deck || !index) return null;
-  return { id: practiceRun.id, position: index - 1, size: pool.length / 2 };
+  return { id: practiceRun.id, cycle: practiceRun.cycle, position: index - 1, size: pool.length / 2 };
 }
 
 function savePracticeDraft() {
+  if (reviewSession && (retryMode || dueMode)) {
+    if (!answered && current) {
+      reviewSession.draft = {kind:prefs.kind, answer:elAnswer.value, hints:tipCount, heard:heardAudio};
+      try { sessionStorage.setItem(REVIEW_DRAFT_KEY, JSON.stringify(reviewSession)); } catch {}
+    }
+    return;
+  }
   const slot = livePracticeSlot();
   if (!slot || !current || answered) return;
-  const draft = { id: slot.id, position: slot.position, kind: prefs.kind, answer: elAnswer.value,
+  const draft = { ...slot, kind: prefs.kind, answer: elAnswer.value,
     hints: tipCount, heard: heardAudio };
   practiceDrafts.set(practiceRun.scope, draft);
   try { sessionStorage.setItem(DRAFT_KEY + practiceRun.scope, JSON.stringify(draft)); } catch {}
@@ -6416,10 +6634,18 @@ function readPracticeDraft() {
 }
 
 function restorePracticeDraft() {
+  if (reviewSession && (retryMode || dueMode)) {
+    if (reviewSession.draft) applyQuestionDraft(reviewSession.draft);
+    return;
+  }
   const slot = livePracticeSlot();
   if (!slot) return;
   const draft = readPracticeDraft();
-  if (draft?.id !== slot.id || draft.position !== slot.position) return;
+  if (draft?.id !== slot.id || draft.cycle !== slot.cycle || draft.position !== slot.position) return;
+  applyQuestionDraft(draft);
+}
+
+function applyQuestionDraft(draft) {
   if (draft.kind === prefs.kind && typeof draft.answer === 'string') elAnswer.value = draft.answer.slice(0, 160);
   heardAudio = draft.heard === true;
   if (Number.isInteger(draft.hints) && draft.hints > 0) {
@@ -6434,21 +6660,18 @@ function restorePracticeDraft() {
 function renderPracticeProgress() {
   const label = $('practiceRunProgress');
   const slot = livePracticeSlot();
-  label.hidden = !slot || practiceFinished || activeUnits.length > 0;
+  label.hidden = !slot || practiceFinished;
   if (label.hidden) return;
-  const pass = slot.position < slot.size ? '第一遍' : '第二遍';
-  label.textContent = `${pass} · ${slot.position % slot.size + 1} / ${slot.size}`;
+  label.textContent = practiceRun.cycle ? '未过关词补练' : slot.position < slot.size ? '初次拼写' : '间隔回忆';
 }
 
-function remainingCustomReview(units) {
-  if (!units.length) return [];
-  const remaining = scopeWords().filter(word => !hasPassedInScope(word, units));
-  const wrong = new Map();
-  for (const word of remaining) {
-    if (progress.get(Learning.key(word))?.stage === 0) wrong.set(wordSpelling(word), word);
-  }
-  if (remaining.some(word => !wrong.has(wordSpelling(word)))) return [];
-  return [...wrong.values()];
+function completionTitle() {
+  return !activeUnits.length ? '基础抽考已通过' : activeUnits.length === 1 ? '该单元已经完成' : '所选单元全部完成';
+}
+function completionDetails() {
+  const count = practiceRun.deck.length / 2;
+  const scope = !activeUnits.length ? '已覆盖正式词库的 60%' : activeUnits.map(unitLabel).join('、');
+  return scope + ' · ' + passedCount() + ' / ' + count + ' 词过关';
 }
 
 function finishPractice() {
@@ -6457,70 +6680,60 @@ function finishPractice() {
   current = null;
   answered = true;
   practiceFinished = true;
-  const units = customUnitProgress();
-  const complete = allCustomUnitsComplete(units);
-  const remaining = units.reduce((total, unit) => total + unit.total - unit.passed.size, 0);
-  const review = complete ? [] : remainingCustomReview(units);
-  $('practiceCompleteTitle').textContent = complete
-    ? (units.length === 1 ? '该单元已经完成' : '所选单元全部完成')
-    : review.length ? `还剩 ${review.length} 个错词` : '本组练习完成';
-  $('startNewPractice').textContent = complete ? '选择单元'
-    : review.length ? '重练剩余错词' : units.length ? '继续练习未过关词' : '开始新一组';
-  if (units.length) {
-    $('practiceCompleteSummary').textContent = complete ? '当前范围的单词已全部过关。'
-      : review.length ? '准备好后再重练。' : `还有 ${remaining} 个词待过关。`;
-    $('answerLearning').hidden = true;
-  } else {
-    const passed = passedFromEvents(state.events, practiceRun?.id);
-    const count = spellingCount([...passed].map(key => WORD_MAP.get(key)));
-    $('practiceCompleteSummary').textContent = `两遍练习已完成 · 本组通过 ${count} / ${pool.length / 2} 个词`;
-  }
+  const complete = runComplete(), left = practiceRun.deck.length / 2 - passedCount();
+  $('practiceCompleteTitle').textContent = complete ? completionTitle() : '还有 ' + left + ' 个词待过关';
+  $('startNewPractice').textContent = !complete ? '补练未过关词' : activeUnits.length ? '再练这组单元' : '重新抽考';
+  $('practiceCompleteSummary').textContent = complete ? completionDetails()
+    : '已过关 ' + passedCount() + ' / ' + practiceRun.deck.length / 2 + ' 词。保留本组进度，每词需独立拼对两次。'
+      + (prefs.kind === 'listen' ? '请在设置中切换为看义拼写。' : '');
+  $('answerLearning').hidden = true;
   renderMode();
   renderPracticeProgress();
+  renderUnitProgress();
   updatePracticeEntry();
   if (document.hasFocus() && scrollY > 0) $('startNewPractice').focus();
 }
 
 function unitVocabulary(unit) {
-  return [...new Map(WORDS.filter(word => unitKeyOf(word) === unit).map(word => [Learning.key(word), word])).values()];
+  return [...new Map(WORDS.filter(word => unitKeyOf(word) === unit).map(word => [wordSpelling(word), word])).values()];
 }
 
-function customUnitProgress() {
-  return UNIT_ORDER.filter(unit => activeUnits.includes(unit)).map(unit => {
-    const words = unitVocabulary(unit);
-    const passed = new Set(words.filter(word => progress.get(Learning.key(word))?.stage > 0).map(wordSpelling));
-    return {unit, passed, total:spellingCount(words)};
-  });
-}
-
-function hasPassedInScope(word, units) {
-  return units.some(({unit, passed}) => unit === unitKeyOf(word) && passed.has(wordSpelling(word)));
-}
-
-function allCustomUnitsComplete(units) {
-  return units.length > 0 && units.every(({passed,total}) => passed.size === total);
-}
-
-function showUnitCompletion(units) {
+function showUnitCompletion() {
+  if (!runComplete() || retryMode || dueMode) return;
   const dialog = $('unitCompleteDialog');
   const image = $('unitCompleteMascot');
   if (!image.hasAttribute('src')) image.src = $('correctionLayer').querySelector('.correction-mascot').src;
-  $('unitCompleteDetails').textContent = units.map(({unit,total}) => `${unitLabel(unit)} · ${total} / ${total} 词过关`).join('、');
+  $('unitCompleteTitle').textContent = completionTitle();
+  $('unitCompleteDetails').textContent = completionDetails();
   dialog.showModal();
 }
 
 function renderUnitProgress() {
   const host = $('unitProgress');
-  const units = customUnitProgress();
-  host.hidden = !units.length;
+  host.hidden = !practiceRun || retryMode || dueMode || practiceFinished;
   if (host.hidden) return;
-
-  const labels = units.map(({unit, passed,total}) => `${unitLabel(unit)} · 已过关 ${passed.size} / ${total}`);
-  if (labels.length === host.childElementCount && labels.every((label, i) => host.children[i].textContent === label)) return;
-  host.replaceChildren(...labels.map(label => node('span', label, 'unit-progress-chip')));
+  const passed = passedCount(), total = practiceRun.deck.length/2;
+  const title = !activeUnits.length ? '基础抽考' : activeUnits.length === 1 ? unitLabel(activeUnits[0]) : '本组';
+  const pending = [...runHits.values()].filter(h => h === 1).length;
+  const row = node('div', undefined, 'exam-summary');
+  row.append(node('strong', title + ' · 已过关 ' + passed + ' / ' + total),
+    node('span', pending + ' 词待巩固'));
+  const meter = node('div',undefined,'exam-meter');
+  meter.setAttribute('aria-hidden','true');
+  const fill = node('span');
+  fill.style.width = (100 * passed / total) + '%';
+  meter.append(fill);
+  const labels = activeUnits.length < 2 ? [] : activeUnits.map(unit => {
+    const words = unitVocabulary(unit), count = words.filter(w => runHits.get(wordSpelling(w)) === 2).length;
+    const chip = node('span', unitLabel(unit) + ' · ' + count + ' / ' + words.length, 'unit-progress-chip');
+    chip.classList.toggle('is-done',count === words.length);
+    return chip;
+  });
+  host.replaceChildren(row,meter,...labels);
 }
 
-function renderUnitPassList(id, units, twoPass) {
+function renderUnitPassList(id, units, run, basic) {
+  const hits = run === practiceRun ? runHits : scoreRun(run).hits;
   const select = $(id);
   const selected = units.includes(select.value) ? select.value : units[0];
   if (select.options.length !== units.length || units.some((unit, i) => select.options[i].value !== unit)) {
@@ -6533,11 +6746,9 @@ function renderUnitPassList(id, units, twoPass) {
   }
 
   const records = new Map(units.map(unit => {
-    const vocabulary = unitVocabulary(unit);
-    const matched = vocabulary.filter(word => twoPass
-      ? passedWords.has(Learning.key(word)) : progress.get(Learning.key(word))?.stage > 0);
-    const rows = twoPass ? matched : [...new Map(matched.map(word => [wordSpelling(word), word])).values()];
-    return [unit, {rows, total: twoPass ? vocabulary.length : spellingCount(vocabulary)}];
+    const vocabulary = basic ? (run?.deck.slice(0,run.deck.length / 2) ?? []).filter(w => unitKeyOf(w) === unit) : unitVocabulary(unit);
+    const rows = vocabulary.filter(word => hits.get(wordSpelling(word)) === 2);
+    return [unit, {rows, total:vocabulary.length}];
   }));
   for (const option of select.options) {
     const {rows, total} = records.get(option.value);
@@ -6546,7 +6757,7 @@ function renderUnitPassList(id, units, twoPass) {
   }
   const {rows, total} = records.get(selected) ?? {rows:[],total:0};
   $(id + 'Status').textContent = selected
-    ? `${unitLabel(selected)} ${twoPass ? '两遍通过' : '已过关'} ${rows.length} / ${total} 词` : '';
+    ? `${unitLabel(selected)} 已过关 ${rows.length} / ${total} 词` : '';
   $(id + 'Empty').hidden = rows.length > 0;
   $(id + 'List').replaceChildren(...rows.map(word => {
     const row = node('li');
@@ -6557,16 +6768,19 @@ function renderUnitPassList(id, units, twoPass) {
 
 function renderPassedUnit() {
   const units = allUnits();
-  const customUnits = activeUnits.length ? units.filter(unit => activeUnits.includes(unit)) : units;
-  renderUnitPassList('passedUnit', customUnits, false);
-  renderUnitPassList('basicPassedUnit', units, true);
+  const custom = activeUnits.length ? practiceRun : null;
+  const basic = activeUnits.length ? restorePracticeRun('basic60', courseWords) : practiceRun;
+  $('passedUnitDetails').hidden = !custom;
+  $('basicPassedUnitDetails').hidden = !basic;
+  if (custom) renderUnitPassList('passedUnit',activeUnits,custom,false);
+  if (basic) renderUnitPassList('basicPassedUnit',units.filter(isCourseUnit),basic,true);
 }
 
 function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
 function storeRead(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null;}}
-function renderSaveTag(){elSaveTag.classList.toggle('off',saveFailed);elSaveText.textContent=saveFailed?'仅本次有效，请导出备份':'自动保存到本地';}
+function renderSaveTag(){const failed=saveFailed||runStorageFailed;elSaveTag.classList.toggle('off',failed);elSaveText.textContent=failed?'仅本次有效，请导出备份':'自动保存到本地';}
 function syncDerived(){
-  progress=Learning.progress(state);const t=Learning.totals(state);statRight=t.right;statWrong=t.wrong;statTotal=t.right+t.wrong;
+  progress=Learning.progress(state, WORD_MAP);const t=Learning.totals(state);statRight=t.right;statWrong=t.wrong;statTotal=t.right+t.wrong;
   wrongPool=[...progress.values()].filter(p=>p.stage===0).map(p=>({...WORD_MAP.get(p.key),miss:p.miss}));
 }
 function saveState(){
@@ -6584,7 +6798,7 @@ function updateStats(){
   syncDerived();
   for(const [el,value] of [[elStTotal,statTotal],[elStRight,statRight],[elStWrong,statWrong],[elStRate,statTotal?Math.round(statRight/statTotal*100)+'%':'—'],[elStRound,roundCount+'/'+ROUND_SIZE]])el.textContent=String(value);
   renderToolbar();renderDashboard();
-  passedWords = passedFromEvents(state.events);
+  syncRunScore();
   renderPassedUnit();
   renderUnitProgress();
 }
@@ -6597,7 +6811,7 @@ function renderToolbar(){
 function renderMode(){
   clearTimeout(noticeTimer);elModeBanner.classList.toggle('show',retryMode||dueMode);elModeBanner.classList.remove('done');
   elModeExit.hidden=!(retryMode||dueMode);
-  if(retryMode||dueMode){elModeText.textContent=(dueMode?'今日复习':'错题重练')+' · '+Math.min(index,pool.length)+' / '+pool.length;elModeExit.textContent=dueMode?'退出复习':'退出重练';}
+  if(retryMode||dueMode){elModeText.textContent=(dueMode?'今日复习':reviewSession?.type==='consolidate'?'词汇巩固':'错题重练')+' · '+Math.min(index,pool.length)+' / '+pool.length;elModeExit.textContent=dueMode?'退出复习':'返回普通练习';}
 }
 function notice(text){
   $('learningNotice').textContent=text;
@@ -6616,7 +6830,7 @@ function isAnswerVisible() {
 }
 
 function isPaused() {
-  return document.hidden || !windowFocused || speakingQuestion || correctionOpen
+  return turningPage || document.hidden || !windowFocused || speakingQuestion || correctionOpen
     || elWrongBook.classList.contains('show') || $('learningDialog').open || $('unitCompleteDialog').open
     || !!document.querySelector('.fluid-trigger[aria-expanded="true"]')
     || (prefs.pace === 'challenge' && (!challengeStarted || !isAnswerVisible()));
@@ -6635,7 +6849,7 @@ function updatePracticeEntry() {
 }
 
 function enterPractice() {
-  if (correctionOpen || elWrongBook.classList.contains('show') || $('learningDialog').open || $('unitCompleteDialog').open) return;
+  if (turningPage || correctionOpen || elWrongBook.classList.contains('show') || $('learningDialog').open || $('unitCompleteDialog').open) return;
   if (practiceFinished) {
     elCard.scrollIntoView({ block: 'start', behavior: 'instant' });
     $('startNewPractice').focus();
@@ -6673,9 +6887,12 @@ function updateClock() {
   timer.classList.toggle('urgent', prefs.pace === 'challenge' && seconds <= 5 && !answered && !paused);
   if (clock.active && !answered && prefs.pace === 'challenge' && !paused) {
     if (clock.elapsed >= prefs.seconds * 1000) timeUp();
-    else if (clock.elapsed >= TIP_DELAY && !clock.autoHint) {
+    else if (clock.elapsed >= prefs.seconds * 500 && !clock.autoHint) {
       clock.autoHint = true;
-      if (!tipCount && !elAnswer.value.trim()) showTip();
+      if (!tipCount) {
+        $('hintButton').classList.add('hint-reminder');
+        $('hintButton').textContent = '需要提示？';
+      }
     }
   }
   if (dateShown !== Learning.day()) {
@@ -6707,6 +6924,7 @@ function renderTip() {
   }).join(' ');
   const limitReached = tipCount >= MAX_HINT_LETTERS || lettersShown === tipCount;
   const button = $('hintButton');
+  button.classList.remove('hint-reminder');
   button.textContent = limitReached ? '查看答案并记入错题' : '再提示一个字母';
   elTip.replaceChildren(node('span', mask, 'letters'));
   elTip.className = 'tip show';
@@ -6714,7 +6932,7 @@ function renderTip() {
 }
 
 function showTip() {
-  if (!current || answered || (prefs.pace === 'challenge' && !challengeStarted)) return;
+  if (!current || answered || skipResolvedQuestion() || (prefs.pace === 'challenge' && !challengeStarted)) return;
   const available = Math.min(MAX_HINT_LETTERS, [...current.en].filter(isHintLetter).length);
   usedTip = true;
   if (tipCount >= available) {
@@ -6730,11 +6948,216 @@ function showTip() {
   savePracticeDraft();
 }
 
+// The live controls stay in the document. Only the outgoing, inert face is copied.
+const reducedPageMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let turningPage = false;
+// When an example collapses at the end of the document, keep the prompt at
+// its reading position. Release the extra space as soon as the user scrolls up.
+function releaseReadingPosition() {
+  document.body.style.removeProperty('min-height');
+  window.removeEventListener('scroll', releaseReadingPosition);
+  window.removeEventListener('resize', releaseReadingPosition);
+}
+function keepReadingPosition() {
+  if (scrollY <= 0 || $('stage').getBoundingClientRect().top < 0) return;
+  document.body.style.minHeight = Math.ceil(scrollY + innerHeight) + 'px';
+  window.addEventListener('scroll', releaseReadingPosition, {passive:true});
+  window.addEventListener('resize', releaseReadingPosition);
+}
+function copyPaperFace(page) {
+  const copy = page.cloneNode(true);
+  copy.className = 'turn-front';
+  copy.inert = true;
+  copy.setAttribute('aria-hidden', 'true');
+  copy.removeAttribute('id');
+  // Freeze styles that rely on IDs before removing those IDs from the copy.
+  for (const element of copy.querySelectorAll('[id]')) {
+    const original = $(element.id);
+    const style = getComputedStyle(original);
+    for (const name of ['display','color','font','white-space','min-width','min-height','text-align','margin']) {
+      element.style.setProperty(name, style.getPropertyValue(name));
+    }
+    if (element instanceof HTMLInputElement) element.value = original.value;
+    element.removeAttribute('id');
+    element.removeAttribute('role');
+    element.removeAttribute('aria-live');
+  }
+  return copy;
+}
+
+// A diagonally bending leaf. The free corner swings down as the fold travels
+// left. Both the front clip and the lit back share the same curved boundary.
+function paperRenderer(canvas, front, width, height) {
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.ceil(width * ratio);
+  canvas.height = Math.ceil(height * ratio);
+  canvas.style.height = height + 'px';
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.scale(ratio, ratio);
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const edge = dark ? '#929cb3' : '#d2bc91';
+  const tones = dark
+    ? ['#313a50','#424d65','#525e76','#384258','#1c2436']
+    : ['#eadfc7','#fff9eb','#fffef8','#f0e3c9','#c4b18e'];
+  const ink = dark ? '#c7d2ef' : '#967747';
+  const oldTitle = elQuestion.textContent;
+  const oldAnswer = elAnswer.value;
+  return progress => {
+    const lift = Math.sin(Math.PI * progress);
+    const tilt = width * .34 * lift;
+    const bow = width * .055 * lift;
+    const axis = width * (1 - progress) - tilt * .5;
+    const foldX = t => axis + tilt * t + bow * (4 * t * (1 - t));
+    const seam = [];
+    const back = [];
+    for (let i = 0; i <= 32; i++) {
+      const t = i / 32;
+      const x = foldX(t);
+      const y = t * height;
+      const peeled = width - x;
+      seam.push([x,y]);
+      back.push([x - peeled * (.84 + .1 * lift) - bow * t,
+        y + peeled * (.13 + .29 * lift) - bow * t * t]);
+    }
+    front.style.clipPath = 'polygon(0 0,' + seam.map(([x,y]) => x+'px '+y+'px').join(',') + ',0 100%)';
+    ctx.clearRect(0,0,width,height);
+    const curve = new Path2D();
+    curve.moveTo(...seam[0]);
+    for (const point of seam) curve.lineTo(...point);
+    const flap = new Path2D(curve);
+    flap.lineTo(...back.at(-1));
+    for (let i = back.length - 2; i >= 0; i--) flap.lineTo(...back[i]);
+    const [cornerX,cornerY] = back[0];
+    const span = axis - cornerX;
+    flap.bezierCurveTo(cornerX + .36 * span, cornerY - .04 * span,
+      axis - .08 * span, .09 * span, axis, 0);
+    flap.closePath();
+
+    // A diffuse shadow falls across the revealed sheet and a closer shadow
+    // follows the returning corner on the front of the outgoing sheet.
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, lift * 5);
+    ctx.shadowColor = dark ? 'rgba(0,0,0,.68)' : 'rgba(73,47,18,.33)';
+    ctx.shadowOffsetX = 8 * lift * ratio;
+    ctx.shadowOffsetY = 6 * lift * ratio;
+    ctx.shadowBlur = (4 + 18 * lift) * ratio;
+    ctx.fillStyle = tones[0];
+    ctx.fill(flap);
+    ctx.restore();
+    ctx.save();
+    ctx.clip(flap);
+    const mid = foldX(.48);
+    const radius = Math.max(22, width * (.16 + .34 * lift));
+    const gradient = ctx.createLinearGradient(mid - radius, height * .48 + radius * tilt / height, mid, height * .48);
+    [0,.35,.72,.91,1].forEach((stop,i) => gradient.addColorStop(stop,tones[i]));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,width,height);
+    // Faint ink shows through the reverse face. It moves with the free edge.
+    ctx.save();
+    ctx.translate(cornerX,cornerY);
+    ctx.rotate(-Math.atan2(cornerY, Math.max(1,span)));
+    ctx.scale(-.94,1);
+    ctx.textAlign = 'center';
+    ctx.globalAlpha = .085 * lift;
+    ctx.fillStyle = ink;
+    ctx.font = '32px HappyStudy, sans-serif';
+    ctx.fillText(oldTitle,-width/2,72,width*.82);
+    ctx.font = '18px sans-serif';
+    ctx.fillText(oldAnswer,-width/2,202,width*.72);
+    ctx.restore();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = dark ? '#8896b3' : '#fffdf6';
+    ctx.stroke(curve);
+    ctx.restore();
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = .7;
+    ctx.stroke(flap);
+  };
+}
+
+function advanceQuestion() {
+  if (turningPage) return;
+  const stack = $('pageStack');
+  const page = $('studyPage');
+  const {width, height} = page.getBoundingClientRect();
+  if (reducedPageMotion.matches || document.hidden || !width || !height || $('stage').hidden) {
+    nextQuestion();
+    return;
+  }
+  const front = copyPaperFace(page);
+  const canvas = document.createElement('canvas');
+  canvas.className = 'turn-fold';
+  canvas.setAttribute('aria-hidden','true');
+  const draw = paperRenderer(canvas, front, width, height);
+  if (!draw) { nextQuestion(); return; }
+  front.style.height = height + 'px';
+  stack.style.height = height + 'px';
+  stack.classList.add('turning');
+  stack.append(front, canvas);
+  turningPage = true;
+  $('game').inert = true;
+  const finish = () => {
+    if (!turningPage) return;
+    turningPage = false;
+    front.remove();
+    canvas.remove();
+    stack.classList.remove('turning');
+    stack.style.removeProperty('height');
+    page.style.removeProperty('transform');
+    $('game').inert = correctionOpen;
+    document.removeEventListener('visibilitychange', finish);
+    window.removeEventListener('resize', finish);
+    clock.last = performance.now();
+    updateClock();
+    if (document.hidden || correctionOpen || elWrongBook.classList.contains('show') ||
+        $('learningDialog').open || $('unitCompleteDialog').open ||
+        document.querySelector('.fluid-trigger[aria-expanded="true"]')) return;
+    if (practiceFinished) $('startNewPractice').focus({preventScroll:true});
+    else if (!answered && !$('stage').hidden) elAnswer.focus({preventScroll:isAnswerVisible()});
+  };
+  // The next prompt and its draft are committed once, before the first frame.
+  nextQuestion();
+  if (practiceFinished || $('stage').hidden) { finish(); return; }
+  const serial = questionSerial;
+  const nextHeight = page.getBoundingClientRect().height;
+  if (height > nextHeight) keepReadingPosition();
+  const start = performance.now();
+  const duration = 750;
+  function paint(now) {
+    if (!front.isConnected) return;
+    if (serial !== questionSerial || reducedPageMotion.matches || now - start >= duration) {
+      finish();
+      return;
+    }
+    const t = Math.max(0,(now - start) / duration);
+    // Accelerate the corner, then settle the new sheet with zero end velocity.
+    const progress = 1 - (1 - t) ** 3 * (1 + 3 * t);
+    const settle = t * t * (3 - 2 * t);
+    stack.style.height = (height + (nextHeight - height) * settle) + 'px';
+    page.style.transform = 'scale(' + (.976 + .024 * settle) + ')';
+    try {
+      draw(progress);
+    } catch {
+      // An interrupted renderer must never leave the input locked.
+      finish();
+      return;
+    }
+    requestAnimationFrame(paint);
+  }
+  document.addEventListener('visibilitychange', finish);
+  window.addEventListener('resize', finish);
+  requestAnimationFrame(paint);
+}
+
 function resetQuestion(){
+  elNext.textContent = '下一题';
+  elNext.classList.remove('round-review');
   cancelSpeech();stopTip();questionSerial++;answered=false;eventRecorded=false;usedTip=false;heardAudio=false;listenReady=false;tipCount=0;hideTip();
   elAnswer.value='';elAnswer.disabled=false;elSubmit.disabled=false;elAnswer.classList.remove('right','wrong');elPanel.classList.remove('right','wrong','in','out');
   elFeedback.className='feedback';elFbText.textContent='';$('answerLearning').hidden=true;$('attemptTag').textContent='独立作答';
   $('hintButton').disabled = false;
+  $('hintButton').classList.remove('hint-reminder');
   $('hintButton').textContent = '给我一点提示';
   $('listenQuestion').hidden = prefs.kind !== 'listen';
   $('audioStatus').textContent = '';
@@ -6742,8 +7165,7 @@ function resetQuestion(){
 function nextQuestion(preferredPosition) {
   if (correctionOpen || $('unitCompleteDialog').open) return;
   if (!retryMode && !dueMode) {
-    if (activeUnits.length) index = chooseCustomPosition(preferredPosition);
-    else while (index < pool.length && practiceResults.has(index)) index++;
+    index = choosePracticePosition(preferredPosition);
   }
   if (index >= pool.length && (dueMode || retryMode)) {
     const wasDue = dueMode;
@@ -6763,20 +7185,25 @@ function nextQuestion(preferredPosition) {
   }
 
   const first = current === null && !practiceFinished;
+  if (reviewSession && (retryMode || dueMode) && reviewSession.position !== index) {
+    reviewSession.position = index;
+    reviewSession.eventId = newId();
+    reviewSession.draft = null;
+  }
   current = pool[index++];
   practiceFinished = false;
   resetQuestion();
-  elQuestion.textContent = prefs.kind === 'listen' ? '听一听，再拼写' : current.cn;
+  renderQuestionText();
   elPos.textContent = prefs.kind === 'listen' ? '' : current.pos;
   document.querySelector('.quiz-label').textContent = prefs.kind === 'listen' ? '点击播放，听音拼写' : '请拼写对应的英文单词';
   $('attemptTag').textContent = prefs.kind === 'listen' ? '听音练习 · 不计入独立答对' : '独立作答';
   restorePracticeDraft();
-  if (activeUnits.length && !retryMode && !dueMode) savePracticeDraft();
+  savePracticeDraft();
   renderMode();
   renderPracticeProgress();
   updatePracticeEntry();
   armTip();
-  if (!$('stage').hidden && !first) elAnswer.focus();
+  if (!turningPage && !$('stage').hidden && !first) elAnswer.focus();
 }
 
 function recordAnswer(result) {
@@ -6784,21 +7211,18 @@ function recordAnswer(result) {
   eventRecorded = true;
   const source = dueMode ? 'due' : retryMode ? 'retry' : 'normal';
   const event = {
-    id: newId(), key: Learning.key(current), at: Date.now(), day: Learning.day(),
+    id: reviewSession?.eventId ?? newId(), key: Learning.key(current), at: Date.now(), day: Learning.day(),
     result, source, kind: prefs.kind, hint: usedTip, heard: heardAudio,
   };
+  if (result === 'right') event.target = Learning.matches(elAnswer.value, current, 'listen');
   const slot = livePracticeSlot();
-  if (slot) {
-    event.practice = slot;
-    practiceResults.set(slot.position, result);
-  }
+  if (slot) event.practice = slot;
   state.events.push(event);
   if (source === 'normal') {
     roundCount++;
     if (result !== 'right') roundWrong.push(current);
   }
   const roundDone = source === 'normal' && roundCount >= ROUND_SIZE;
-  if (roundDone) roundCount = 0;
   saveState();
   updateStats();
   return roundDone;
@@ -6815,8 +7239,8 @@ function showExample(container,word){
   audio.setAttribute('role','status');container.appendChild(audio);
 }
 function skipResolvedQuestion() {
-  if (!current || answered || retryMode || dueMode || !activeUnits.length) return false;
-  if (!practiceResults.has(index - 1) && !hasPassedInScope(current, customUnitProgress())) return false;
+  if (!current || answered || retryMode || dueMode) return false;
+  if (!practiceResults.has(index - 1) && runHits.get(wordSpelling(current)) !== 2) return false;
   nextQuestion();
   return true;
 }
@@ -6827,18 +7251,26 @@ function judge(){
   if(prefs.kind==='listen'&&!listenReady){$('audioStatus').textContent=speakingQuestion?'请等播放完成后再提交。':'请先点击播放；无法发音时可切回看义拼写。';return;}
   answered=true;stopTip();$('hintButton').disabled=true;
   const right=Learning.matches(elAnswer.value,current,prefs.kind);
-  const previouslyComplete = right ? customUnitProgress().filter(({passed,total}) => passed.size === total).map(({unit}) => unit) : [];
+  const canFinish = !!livePracticeSlot() && !runComplete();
   const done=recordAnswer(right?'right':'wrong');
   elAnswer.disabled=elSubmit.disabled=true;
   if(right){
     elAnswer.classList.add('right');elPanel.classList.add('right');elFeedback.className='feedback show ok';
-    elFbText.textContent=(usedTip||heardAudio?'答对了 · 辅助作答':'答对了 · 独立完成')+'，已安排后续巩固。';
+    const target = Learning.matches(elAnswer.value, current, 'listen');
+    elFbText.textContent = !target ? '词义答对了。本题目标是 '+current.en+'，稍后再练它的拼写。'
+      : usedTip || heardAudio ? '答对了 · 辅助作答，已安排后续巩固。'
+      : retryMode || dueMode ? '答对了 · 复习已记录。'
+      : '答对了 · 独立拼写 '+(runHits.get(wordSpelling(current)) || 0)+' / 2。';
     showExample($('answerLearning'),current);$('answerLearning').hidden=false;
-    pendingNext = done;
-    const completed = customUnitProgress().filter(({unit,passed,total}) => passed.size === total && !previouslyComplete.includes(unit));
+    const completed = canFinish && runComplete();
+    if (done) {
+      pendingCompletion = completed;
+      elFbText.textContent = '第 ' + ROUND_SIZE + ' 题 · ' + elFbText.textContent;
+      elNext.textContent = '查看本轮回顾';
+      elNext.classList.add('round-review');
+    }
     elNext.focus();
-    if (completed.length) showUnitCompletion(completed);
-    else if (done) showWrongBook('round');
+    if (completed && !done) showUnitCompletion();
   }else showCorrection(done,false);
   updateClock();
 }
@@ -6857,29 +7289,29 @@ function diffView(input,word){
 }
 function setCorrectionInert(value){['game','statsCard','modeCard'].forEach(id=>$(id).inert=value);}
 function showCorrection(done,timedOut){
-  correctionOpen=true;correcting=false;correctionRoundDone=done;pendingNext=false;stopTip();cancelSpeech();
+  correctionOpen=true;correcting=false;correctionRoundDone=done;stopTip();cancelSpeech();
   $('correctionTitle').textContent=timedOut?'时间到了，慢慢认识这个词':'看看哪里需要改一改';
   $('correctionWord').textContent=current.en;$('correctionMeaning').textContent=current.pos+' '+current.cn;
   $('correctionMine').textContent=elAnswer.value.trim()?'你的拼写：'+elAnswer.value.trim():'本题尚未作答';
   diffView(elAnswer.value,current);showExample($('correctionExample'),current);
   $('correctionReference').hidden=false;$('correctionPractice').hidden=true;$('correctionRetry').hidden=false;
-  $('correctionAck').textContent='知道了';$('correctionResult').textContent='';
+  $('correctionAck').textContent=done?'查看本轮回顾':'知道了';$('correctionResult').textContent='';
   setCorrectionInert(true);elCard.classList.add('correction-active');$('correctionLayer').hidden=false;
   $('correctionAck').focus({preventScroll:true});$('correctionLayer').scrollIntoView({block:'nearest',behavior:'instant'});
 }
 function acknowledgeCorrection(){
   if(!correctionOpen)return;correctionOpen=false;correcting=false;cancelSpeech();$('correctionLayer').hidden=true;elCard.classList.remove('correction-active');setCorrectionInert(false);
-  if(correctionRoundDone){correctionRoundDone=false;pendingNext=true;showWrongBook('round');}else nextQuestion();
+  if(correctionRoundDone){correctionRoundDone=false;showWrongBook('round');}else advanceQuestion();
 }
 function startCorrectionPractice(){
   correcting=true;cancelSpeech();$('correctionReference').hidden=true;$('correctionPractice').hidden=false;$('correctionRetry').hidden=true;
   $('correctionInput').value='';$('correctionInput').disabled=false;$('checkCorrection').disabled=false;
-  $('correctionTitle').textContent='不看答案，再拼一次';$('correctionPrompt').textContent=current.cn;
+  $('correctionTitle').textContent='不看答案，再拼一次';$('correctionPrompt').textContent=[current.cn,formClue(current)].filter(Boolean).join(' · ');
   $('correctionResult').textContent='订正不计分，也不会提前标记为已掌握。';$('correctionInput').focus();
 }
 function checkCorrection(){
   const value=$('correctionInput').value;if(!value.trim())return;
-  if(Learning.matches(value,current,prefs.kind)){$('correctionResult').textContent='这次拼对啦！稍后再复习，记得更牢。';$('correctionInput').disabled=true;$('checkCorrection').disabled=true;$('correctionAck').textContent='继续练习';$('correctionAck').focus();}
+  if(Learning.matches(value,current,prefs.kind)){$('correctionResult').textContent='这次拼对啦！稍后再复习，记得更牢。';$('correctionInput').disabled=true;$('checkCorrection').disabled=true;$('correctionAck').textContent=correctionRoundDone?'查看本轮回顾':'继续练习';$('correctionAck').focus();}
   else{$('correctionResult').textContent='还有一点差别，可以再试试，或查看答案。';$('correctionInput').select();}
 }
 function speakWord(word,forQuestion,status=$('audioStatus')){
@@ -6894,16 +7326,47 @@ function speakWord(word,forQuestion,status=$('audioStatus')){
   utterance.onerror=fail;
   try{speechSynthesis.speak(utterance);setTimeout(()=>{if(token===speechToken&&forQuestion&&!listenReady&&!speakingQuestion)fail();},7000);}catch{fail();}
 }
+function restoreReviewQueue() {
+  let saved;
+  try { saved = JSON.parse(sessionStorage.getItem(REVIEW_DRAFT_KEY)); } catch { return false; }
+  if (!saved || saved.epoch !== state.epoch || saved.scope !== practiceScopeKey()
+      || !['retry','due','consolidate'].includes(saved.type) || !Array.isArray(saved.entries)
+      || !saved.entries.length || saved.entries.length > WORDS.length
+      || !Number.isInteger(saved.position) || saved.position < 0 || saved.position >= saved.entries.length
+      || typeof saved.eventId !== 'string' || !/^[a-zA-Z0-9_-]{8,100}$/.test(saved.eventId)) return false;
+  const bank = new Map(WORDS.map(w => [wordIdentity(w), w]));
+  const words = saved.entries.map(entry => bank.get(entry));
+  if (!words.every(Boolean)) return false;
+  const position = saved.position + Number(state.events.some(e => e.id === saved.eventId));
+  if (position >= words.length) return false;
+  reviewSession = saved;
+  dueMode = saved.type === 'due';
+  retryMode = !dueMode;
+  pool = retryPool = words;
+  index = position;
+  renderToolbar();
+  nextQuestion();
+  return true;
+}
 function enterQueue(words,type){
   if(!words.length){notice(type==='due'?'今天还没有到期的单词，可以先学几个新词。':'暂时没有未掌握的错词。');return;}
-  closeWrongBook(false);$('learningDialog').close();$('learningNotice').textContent='';dueMode=type==='due';retryMode=type==='retry';pool=shuffle(words);retryPool=pool;index=0;pendingNext=false;renderToolbar();nextQuestion();
+  if (!retryMode && !dueMode && roundCount === ROUND_SIZE) {
+    $('learningDialog').close();
+    queueAfterRound = {words,type};
+    showWrongBook('round');
+    elWbClose.textContent = type === 'due' ? '开始今日复习' : '开始错题重练';
+    return;
+  }
+  closeWrongBook(false);$('learningDialog').close();$('learningNotice').textContent='';dueMode=type==='due';retryMode=!dueMode;pool=shuffle(words);retryPool=pool;index=0;pendingCompletion=false;
+  reviewSession = {type, epoch:state.epoch, scope:practiceScopeKey(), entries:pool.map(wordIdentity), position:-1};
+  renderToolbar();nextQuestion();renderUnitProgress();
 }
 function enterRetry(){enterQueue(wrongPool,'retry');}
 function exitRetry() { resumePractice(); }
 function showWrongBook(mode='round'){
   stopSpeechOnly();wbMode=mode==='all'?'all':'round';
   const list=wbMode==='round'?[...new Map(roundWrong.map(w=>[Learning.key(w),w])).values()]:[...progress.values()].filter(p=>p.miss>0).sort((a,b)=>b.miss-a.miss).map(p=>WORD_MAP.get(p.key));
-  if(wbMode==='round')roundWrong=[];
+  $('wbTitle').textContent = wbMode === 'round' ? '本轮回顾' : '错题本';
   elWbList.replaceChildren();
   elWbSub.textContent=wbMode==='all'?'曾经答错的词会保留在这里，标记当前掌握阶段。':'本轮结束 · '+(list.length?'有 '+list.length+' 个词需要再熟悉':'这一轮全部答对');
   for(const w of list){const p=progress.get(Learning.key(w));const row=node('div',undefined,'wb-row');row.append(node('span',w.en,'wb-en'),node('span',w.pos,'wb-pos'),node('span',stageLabel(p),'stage-badge'),node('span',w.cn,'wb-cn'));elWbList.appendChild(row);}
@@ -6913,18 +7376,41 @@ function showWrongBook(mode='round'){
   elWrongBook.classList.add('show');updateClock();elWbClose.focus();
 }
 function stopSpeechOnly(){cancelSpeech();}
-function closeWrongBook(advance=true){elWrongBook.classList.remove('show');clock.last=performance.now();clock.paused=isPaused();if(advance&&pendingNext){pendingNext=false;nextQuestion();}}
+function closeWrongBook(advance=true) {
+  const reviewing = wbMode === 'round' && elWrongBook.classList.contains('show');
+  elWrongBook.classList.remove('show');
+  clock.last = performance.now();
+  clock.paused = isPaused();
+  if (!advance || !reviewing) return;
+  if (pendingCompletion) showUnitCompletion();
+  else finishRound();
+}
+
+function finishRound() {
+  roundCount = 0;
+  roundWrong = [];
+  pendingCompletion = false;
+  elStRound.textContent = '0/' + ROUND_SIZE;
+  if (queueAfterRound) {
+    const {words,type} = queueAfterRound;
+    queueAfterRound = null;
+    enterQueue(words,type);
+    return;
+  }
+  advanceQuestion();
+}
 function stageLabel(p){return !p?'未练习':p.stage===0?'未掌握':p.stage<3?'待巩固':'已掌握';}
 
 function renderDashboard(){
-  const today=Learning.day(),daily=state.events.filter(e=>e.day===today),independent=daily.filter(e=>e.result==='right'&&!e.hint&&!e.heard).length;
+  const independentAnswer = e => Learning.independentTarget(e,WORD_MAP.get(e.key));
+  const today=Learning.day(),daily=state.events.filter(e=>e.day===today),independent=daily.filter(independentAnswer).length;
   $('todayCount').textContent=String(daily.length);$('todayIndependent').textContent=daily.length?Math.round(independent/daily.length*100)+'%':'—';
-  $('todayDetail').textContent='今日独立答对 '+independent+' / '+daily.length+' · 含提示或听音的答对 '+daily.filter(e=>e.result==='right'&&(e.hint||e.heard)).length;
+  $('todayDetail').textContent='今日独立拼对目标词 '+independent+' / '+daily.length+' · 其他答对 '+daily.filter(e=>e.result==='right'&&!independentAnswer(e)).length;
   $('archiveNote').textContent='今日与趋势包含普通练习、重练和复习；订正不重复统计。旧版累计成绩保留，不推测历史日期。';
   const counts=[0,0,0];for(const p of progress.values())counts[p.stage===0?0:p.stage<3?1:2]++;
   $('stageSummary').textContent='未掌握 '+counts[0]+' · 待巩固 '+counts[1]+' · 已掌握 '+counts[2];
   const days=Array.from({length:7},(_,i)=>Learning.addDays(today,i-6));
-  const rows=days.map(day=>{const items=state.events.filter(e=>e.day===day);return {day,total:items.length,right:items.filter(e=>e.result==='right'&&!e.hint&&!e.heard).length};});
+  const rows=days.map(day=>{const items=state.events.filter(e=>e.day===day);return {day,total:items.length,right:items.filter(independentAnswer).length};});
   const max=Math.max(1,...rows.map(r=>r.total));$('weekChart').replaceChildren();
   for(const r of rows){const col=node('div',undefined,'week-day');const bar=node('div',undefined,'week-bar');bar.style.setProperty('--bar',r.total/max*100+'%');col.append(node('span',String(r.total)),bar,node('small',r.day.slice(5)));col.title=r.day+'：练习 '+r.total+'，独立答对 '+r.right;$('weekChart').appendChild(col);}
   $('trendTableBody').replaceChildren();for(const r of rows){const tr=node('tr');tr.append(node('td',r.day),node('td',String(r.total)),node('td',String(r.right)));$('trendTableBody').appendChild(tr);}
@@ -6960,42 +7446,158 @@ function confirmImport(){
 }
 
 function unitKeyOf(w){return w.u||'U3';}
+function formClue(word) {
+  const clues = [];
+  if (word.formHint) clues.push(word.formHint);
+  if (word.answers?.some(answer => !Learning.matches(answer,word,'listen'))) {
+    const lengths = word.en.split(' ').map(part => part.length);
+    clues.push(word.en[0].toUpperCase()+' 开头，'+lengths.join('·')+' 个字母');
+  }
+  return clues.join('，');
+}
+function renderQuestionText() {
+  const listen = prefs.kind === 'listen';
+  elQuestion.textContent = listen ? '听一听，再拼写' : current.cn;
+  const clue = $('questionClue');
+  clue.textContent = listen ? '' : formClue(current);
+  clue.hidden = !clue.textContent;
+}
 function unitLabel(key){return key==='TP'?'Test paper':'Unit '+key.replace(/^U/,'');}
 function allUnits(){return UNIT_ORDER.filter(u=>WORDS.some(w=>w.u===u));}
-function scopeWords(){return activeUnits.length?WORDS.filter(w=>activeUnits.includes(w.u)):WORDS;}
-function scopeRangeText(){return scopeUnits.length?scopeUnits.map(unitLabel).join('、'):'未选择单元';}
-function saveScope(){try{localStorage.setItem('ciji.scope.v1',JSON.stringify({mode:scopeMode,units:scopeUnits,activeUnits}));}catch{}}
-function buildUnitChips(){
-  elUnitChips.replaceChildren();elRangeFrom.replaceChildren();elRangeTo.replaceChildren();
-  for(const u of allUnits()){const button=node('button',unitLabel(u)+' · '+spellingCount(unitVocabulary(u)),'unit-chip');button.type='button';button.dataset.unit=u;elUnitChips.appendChild(button);for(const select of [elRangeFrom,elRangeTo]){const option=node('option',unitLabel(u));option.value=u;select.appendChild(option);}}
+function scopeWords(){return activeUnits.length?WORDS.filter(w=>activeUnits.includes(unitKeyOf(w))):courseWords;}
+function draftUnits() {
+  if (scopePicker === 'units') return allUnits().filter(unit => unitDraft.includes(unit));
+  const units = allUnits().filter(isCourseUnit);
+  const from = units.indexOf(rangeStart), to = units.indexOf(rangeEnd);
+  if (from < 0 || to < 0) return [];
+  return units.slice(Math.min(from,to), Math.max(from,to) + 1);
 }
-function renderScope(){
-  elScopeHint.textContent=scopeMode==='custom'?'自定义 · '+scopeRangeText():'全部 '+WORDS.length+' 词';
-  elScopePanel.classList.toggle('show',scopeMode==='custom');elModeBasic.setAttribute('aria-selected',String(scopeMode==='basic'));elModeCustom.setAttribute('aria-selected',String(scopeMode==='custom'));
-  for(const button of elUnitChips.children){const on=scopeUnits.includes(button.dataset.unit);button.classList.toggle('on',on);button.setAttribute('aria-pressed',String(on));}
-  const n=spellingCount(WORDS.filter(w=>scopeUnits.includes(w.u)));elScopeCount.textContent='已选 '+n+' 词';elStartScope.disabled=!n;
+
+function saveScope() {
+  try {
+    localStorage.setItem('ciji.scope.v1', JSON.stringify({
+      mode:scopeMode, units:activeUnits, activeUnits, scopePicker, unitDraft, rangeStart, rangeEnd
+    }));
+  } catch {}
+}
+
+function loadScope() {
+  const saved = storeRead('ciji.scope.v1');
+  if (!saved) return;
+  const units = allUnits();
+  const valid = list => Array.isArray(list) ? units.filter(unit => list.includes(unit)) : [];
+  if (saved.mode === 'custom') {
+    activeUnits = valid(saved.activeUnits ?? saved.units);
+    if (activeUnits.length) scopeMode = 'custom';
+  }
+  // A list saved by the previous version may have deliberate gaps.
+  unitDraft = valid(saved.unitDraft ?? saved.units ?? activeUnits);
+  if (saved.scopePicker === 'range') {
+    activeUnits = activeUnits.filter(isCourseUnit);
+    if (!activeUnits.length) scopeMode = 'basic';
+    unitDraft = unitDraft.filter(isCourseUnit);
+  }
+  const course = units.filter(isCourseUnit);
+  rangeStart = course.includes(saved.rangeStart) ? saved.rangeStart : '';
+  rangeEnd = course.includes(saved.rangeEnd) ? saved.rangeEnd : '';
+  if (saved.scopePicker === 'range' && activeUnits.length) {
+    rangeStart ||= activeUnits[0];
+    rangeEnd ||= activeUnits.at(-1);
+  }
+  if (saved.scopePicker === 'range' && rangeStart && rangeEnd) scopePicker = 'range';
+}
+
+function buildUnitChips() {
+  elUnitChips.replaceChildren();
+  for (const select of [elRangeFrom,elRangeTo]) select.replaceChildren(new Option('请选择',''));
+  for (const unit of allUnits()) {
+    const button = node('button', unitLabel(unit), 'unit-chip');
+    button.type = 'button';
+    button.dataset.unit = unit;
+    button.append(node('span', spellingCount(unitVocabulary(unit)) + ' 词', 'uc-count'));
+    elUnitChips.append(button);
+    if (isCourseUnit(unit)) for (const select of [elRangeFrom,elRangeTo]) select.add(new Option(unitLabel(unit),unit));
+  }
+}
+
+function renderScope() {
+  const byRange = scopePicker === 'range';
+  for (const tab of [unitTab,rangeTab]) {
+    const selected = tab === (byRange ? rangeTab : unitTab);
+    tab.setAttribute('aria-selected',String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  }
+  $('unitsPane').hidden = byRange;
+  $('rangePane').hidden = !byRange;
+  $('scopeRule').textContent = byRange ? '区间只含正式单元，不含 Test paper。'
+    : '可多选。相同拼写只计一次，整组过关后统一提示。';
+  elRangeFrom.value = rangeStart;
+  elRangeTo.value = rangeEnd;
+  for (const button of elUnitChips.children) {
+    const selected = unitDraft.includes(button.dataset.unit);
+    button.classList.toggle('on',selected);
+    button.setAttribute('aria-pressed',String(selected));
+  }
+  renderScopePreview();
+}
+
+function renderScopePreview() {
+  const units = draftUnits();
+  const draft = $('draftStatus');
+  elStartScope.disabled = !units.length;
+  elStartScope.textContent = '开始练习';
+  if (!units.length) {
+    draft.textContent = scopePicker === 'units' ? '请选择一个或多个单元'
+      : rangeStart ? '请选择结束单元' : rangeEnd ? '请选择起始单元' : '请选择起始和结束单元';
+    return;
+  }
+  const pending = units.join() !== activeUnits.join();
+  const count = spellingCount(WORDS.filter(word => units.includes(unitKeyOf(word))));
+  const run = pending ? restorePracticeRun([...units].sort().join(','), WORDS.filter(w => units.includes(unitKeyOf(w)))) : practiceRun;
+  const hits = run === practiceRun ? runHits : scoreRun(run).hits;
+  const passed = passedCount(hits);
+  const label = passed === count ? '已完成' : pending ? '待应用' : '已应用';
+  if (hits.size) elStartScope.textContent = passed === count ? '查看结果' : '继续练习';
+  const tally = hits.size ? '已过关 ' + passed + ' / ' + count + ' 词' : count + ' 词';
+  draft.replaceChildren(node('strong',label+' · '+tally),units.map(unitLabel).join('、'));
+}
+
+function pickScopeTab(tab) {
+  scopePicker = tab === rangeTab ? 'range' : 'units';
+  if (tab === rangeTab && !rangeStart && !rangeEnd) rangeStart = unitDraft.find(isCourseUnit) || '';
+  renderScope();
+  tab.focus({preventScroll:true});
 }
 function restartWithScope() {
   closeWrongBook(false);
   resumePractice();
 }
-function setScopeMode(mode){scopeMode=mode;if(mode==='custom'){if(!scopeUnits.length)scopeUnits=[allUnits()[0]];renderScope();return;}activeUnits=[];saveScope();renderScope();restartWithScope();}
+function useBasicScope() {
+  scopeMode = 'basic';
+  activeUnits = [];
+  saveScope();
+  renderScope();
+  restartWithScope();
+}
 function applyScope() {
-  if (!scopeUnits.length) {
-    notice('请至少选择一个单元。');
-    return;
-  }
+  const units = draftUnits();
+  if (!units.length) return;
   scopeMode = 'custom';
-  activeUnits = scopeUnits.slice();
+  activeUnits = units;
   if (activeUnits.length === 1) $('passedUnit').value = activeUnits[0];
   saveScope();
   renderScope();
   restartWithScope();
 }
-function applyRange(){let a=UNIT_ORDER.indexOf(elRangeFrom.value),b=UNIT_ORDER.indexOf(elRangeTo.value);if(a>b)[a,b]=[b,a];scopeUnits=UNIT_ORDER.slice(a,b+1);applyScope();}
-function start(fresh = false) {
+function start(fresh = false, restoreReview = false) {
   buildUnitChips();
+  $('basicRule').textContent = '从 ' + spellingCount(courseWords) + ' 个正式单元词中抽取 ' + targetSize(courseWords,true)
+    + ' 个（60%），不含 Test paper。每词独立拼对两次，全部过关即通过。每 10 题回顾一次。';
   renderScope();
+  if (restoreReview) {
+    practiceRun = restorePracticeRun(practiceScopeKey(),scopeWords());
+    if (restoreReviewQueue()) {updateStats(); return;}
+  }
   resumePractice(fresh);
 }
 function applyPrefs(){
@@ -7012,7 +7614,7 @@ function applyPrefs(){
     listenReady = false;
     $('audioStatus').textContent = '';
     elAnswer.value = '';
-    elQuestion.textContent = prefs.kind === 'listen' ? '听一听，再拼写' : current.cn;
+    renderQuestionText();
     elPos.textContent = prefs.kind === 'listen' ? '' : current.pos;
     document.querySelector('.quiz-label').textContent = prefs.kind === 'listen' ? '点击播放，听音拼写' : '请拼写对应的英文单词';
     $('listenQuestion').hidden = prefs.kind !== 'listen';
@@ -7027,35 +7629,31 @@ function loadPrefs(){
 }
 
 elSubmit.addEventListener('click',judge);elAnswer.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();judge();}});
-elNext.addEventListener('click',()=>{if(answered)nextQuestion();});elSkip.addEventListener('click',skip);
+elNext.addEventListener('click', () => {
+  if (!answered || turningPage || correctionOpen || elWrongBook.classList.contains('show')) return;
+  if (!dueMode && !retryMode && roundCount === ROUND_SIZE) showWrongBook('round');
+  else advanceQuestion();
+});
+elSkip.addEventListener('click',skip);
 $('practiceEntry').addEventListener('click', enterPractice);
 $('startChallenge').addEventListener('click', enterPractice);
 function startNewPractice() {
-  const units = customUnitProgress();
-  if (allCustomUnitsComplete(units) && !retryMode && !dueMode) {
-    const trigger = document.querySelector('[data-panel="custom"] .fluid-trigger');
-    trigger.focus();
-    trigger.scrollIntoView({block:'nearest'});
-    return;
-  }
   challengeStarted = false;
-  const review = practiceFinished ? remainingCustomReview(units) : [];
-  if (review.length) enterQueue(review, 'retry');
+  if (practiceFinished && !runComplete()) resumePractice(false,true);
   else start(true);
   if (prefs.pace === 'challenge') $('startChallenge').focus();
 }
-elReset.addEventListener('click', startNewPractice);
+elReset.addEventListener('click',() => {
+  if (dueMode || retryMode) { exitRetry(); return; }
+  if (runHits.size && !confirm('重新开始会重置本组过关进度，学习档案和错题本保留。确定继续吗？')) return;
+  startNewPractice();
+});
 $('startNewPractice').addEventListener('click', startNewPractice);
 $('unitCompleteClose').addEventListener('click', () => $('unitCompleteDialog').close());
 $('unitCompleteDialog').addEventListener('close', () => {
-  if (pendingNext && roundWrong.length) showWrongBook('round');
-  else {
-    pendingNext = false;
-    if (allCustomUnitsComplete(customUnitProgress()) && ((!retryMode && !dueMode) || index >= pool.length)) {
-      nextQuestion();
-      if (practiceFinished) $('startNewPractice').focus({preventScroll:true});
-    }
-  }
+  if (pendingCompletion) finishRound();
+  else if (runComplete() && !retryMode && !dueMode) nextQuestion();
+  if (practiceFinished) $('startNewPractice').focus({preventScroll:true});
   updateClock();
 });
 $('passedUnit').addEventListener('change', renderPassedUnit);
@@ -7063,7 +7661,7 @@ $('basicPassedUnit').addEventListener('change', renderPassedUnit);
 elAnswer.addEventListener('input', savePracticeDraft);
 elBtnRetry.addEventListener('click',()=>retryMode?exitRetry():enterRetry());elModeExit.addEventListener('click',()=>exitRetry());
 elBtnBook.addEventListener('click',()=>showWrongBook('all'));
-elWbClose.addEventListener('click',()=>{const retry=wbMode==='all'&&wrongPool.length;closeWrongBook(!retry);if(retry)enterRetry();else if(!answered)elAnswer.focus();});
+elWbClose.addEventListener('click',()=>{const retry=wbMode==='all'&&wrongPool.length;closeWrongBook(!retry);if(retry)enterRetry();else if(!answered&&!turningPage)elAnswer.focus();});
 elWrongBook.addEventListener('click',e=>{if(e.target===elWrongBook)closeWrongBook();});
 $('correctionAck').addEventListener('click',acknowledgeCorrection);$('correctionRetry').addEventListener('click',startCorrectionPractice);$('checkCorrection').addEventListener('click',checkCorrection);
 $('correctionInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();checkCorrection();}});
@@ -7076,9 +7674,36 @@ $('dueButton').addEventListener('click',()=>enterQueue(dueWords(),'due'));$('arc
 $('closeArchive').addEventListener('click',()=>$('learningDialog').close());$('learningDialog').addEventListener('close',()=>{clock.last=performance.now();clock.paused=isPaused();});
 $('reviewFilter').addEventListener('change',renderReviewList);$('exportRecords').addEventListener('click',exportRecord);$('importFile').addEventListener('change',e=>previewImport(e.target.files[0]));$('confirmImport').addEventListener('click',confirmImport);
 for(const id of ['paceSelect','kindSelect','timeLimit'])$(id).addEventListener('change',applyPrefs);
-elModeBasic.addEventListener('click',()=>setScopeMode('basic'));elModeCustom.addEventListener('click',()=>setScopeMode('custom'));
-elUnitChips.addEventListener('click',e=>{const b=e.target.closest('[data-unit]');if(!b)return;const k=b.dataset.unit;scopeUnits=scopeUnits.includes(k)?scopeUnits.filter(u=>u!==k):[...scopeUnits,k];renderScope();});
-elApplyRange.addEventListener('click',applyRange);elStartScope.addEventListener('click',applyScope);
+elModeBasic.addEventListener('click',useBasicScope);
+for (const tab of [unitTab,rangeTab]) {
+  tab.addEventListener('click', () => pickScopeTab(tab));
+  tab.addEventListener('keydown', event => {
+    const other = tab === unitTab ? rangeTab : unitTab;
+    const selected = {ArrowLeft:other, ArrowRight:other, Home:unitTab, End:rangeTab}[event.key];
+    if (selected) {
+      event.preventDefault();
+      pickScopeTab(selected);
+    }
+  });
+}
+elUnitChips.addEventListener('click', event => {
+  const button = event.target.closest('[data-unit]');
+  if (!button) return;
+  const unit = button.dataset.unit;
+  unitDraft = unitDraft.includes(unit) ? unitDraft.filter(key => key !== unit) : [...unitDraft,unit];
+  renderScope();
+});
+for (const select of [elRangeFrom,elRangeTo]) {
+  select.addEventListener('change', () => {
+    rangeStart = elRangeFrom.value;
+    rangeEnd = elRangeTo.value;
+    if (rangeStart && rangeEnd && UNIT_ORDER.indexOf(rangeStart) > UNIT_ORDER.indexOf(rangeEnd)) {
+      [rangeStart,rangeEnd] = [rangeEnd,rangeStart];
+    }
+    renderScope();
+  });
+}
+elStartScope.addEventListener('click',applyScope);
 elBtnClear.addEventListener('click',()=>{
   updateClock();clock.paused=true;
   if(!confirm('清空累计成绩、已通过词汇、错题、复习计划和学习趋势？建议先在学习档案中导出备份。')){clock.last=performance.now();clock.paused=isPaused();return;}
@@ -7092,6 +7717,11 @@ function trapFocus(event,host){
   else if(!event.shiftKey&&(document.activeElement===last||!host.contains(document.activeElement))){event.preventDefault();first.focus();}
 }
 document.addEventListener('keydown',e=>{
+  if (e.repeat && (e.key === 'Enter' || e.key === ' ') && (turningPage || e.target.closest('button'))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return;
+  }
   if(correctionOpen){trapFocus(e,$('correctionLayer'));if(e.key==='Escape'||(e.key==='Enter'&&e.repeat)){e.preventDefault();e.stopImmediatePropagation();}}
   else if(elWrongBook.classList.contains('show')){trapFocus(e,elWrongBook);if(e.key==='Escape'){e.preventDefault();closeWrongBook();}}
 },true);
@@ -7099,9 +7729,24 @@ window.addEventListener('blur',()=>{updateClock();windowFocused=false;clock.paus
 window.addEventListener('focus',()=>{windowFocused=true;clock.last=performance.now();clock.paused=isPaused();updateClock();renderToolbar();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){updateClock();clock.paused=true;cancelSpeech();}else{clock.last=performance.now();clock.paused=isPaused();}updateClock();});
 new MutationObserver(()=>{updateClock();}).observe($('modeCard'),{subtree:true,attributes:true,attributeFilter:['aria-expanded']});
-window.addEventListener('storage',e=>{if(e.key!==STORE_KEY)return;try{const disk=Learning.validate(JSON.parse(e.newValue),WORDS);state=Learning.merge(state,disk);updateStats();if(practiceRun)practiceResults=collectPracticeResults(practiceRun);if(!isPaused())skipResolvedQuestion();}catch{}});
-const savedScope=storeRead('ciji.scope.v1');if(savedScope?.mode==='custom'&&Array.isArray(savedScope.units)){scopeUnits=savedScope.units.filter(u=>UNIT_ORDER.includes(u));if(scopeUnits.length){scopeMode='custom';activeUnits=(Array.isArray(savedScope.activeUnits)?savedScope.activeUnits:scopeUnits).filter(u=>UNIT_ORDER.includes(u));}}
-loadPrefs();loadState();start();saveState();setInterval(updateClock,100);
+window.addEventListener('storage', e => {
+  if (e.key?.startsWith(PRACTICE_KEY)) {
+    const scope = e.key.slice(PRACTICE_KEY.length);
+    localRuns.delete(scope);
+    if (scope === practiceRun?.scope && !retryMode && !dueMode && !correctionOpen && !$('unitCompleteDialog').open) resumePractice();
+    return;
+  }
+  if(e.key !== STORE_KEY) return;
+  try {
+    const disk = Learning.validate(JSON.parse(e.newValue),WORDS);
+    state = Learning.merge(state,disk);
+    if (practiceRun && practiceRun.epoch !== state.epoch && !correctionOpen) {resumePractice(); return;}
+    updateStats();
+    if(!isPaused()) skipResolvedQuestion();
+  } catch {}
+});
+loadScope();
+loadPrefs();loadState();start(false,true);saveState();setInterval(updateClock,100);
 
 </script>
 
@@ -7319,35 +7964,34 @@ loadPrefs();loadState();start();saveState();setInterval(updateClock,100);
   window.addEventListener('blur', cancelHoverOpen);
   window.addEventListener('resize', () => items.forEach(item => measure(item, true)));
   reduced.addEventListener('change', () => items.forEach(item => measure(item)));
-  // 原有范围应用逻辑保持不变：应用自定义范围前先切到该模式。
-  document.getElementById('startScope').addEventListener('click',()=>document.getElementById('modeCustom').click(),true);
-  ['modeBasic','startScope','applyRange'].forEach(id=>document.getElementById(id).addEventListener('click',()=>{close();document.getElementById('answer').focus();}));
+  for (const button of [elModeBasic,elStartScope]) {
+    button.addEventListener('click', () => {
+      close();
+      const target = practiceFinished ? $('startNewPractice') : !$('challengeGate').hidden ? $('startChallenge') : elAnswer;
+      target.focus();
+    });
+  }
 
   // Presentation-only snapshot: draft selectors must not relabel the live pool.
   let applied={mode:activeUnits.length?'custom':'basic',units:activeUnits.slice(),count:spellingCount(scopeWords())};
   function updateScopeStatus() {
     const actual=document.getElementById('currentScope');
-    const label=applied.mode==='basic'?'基础模式 · 全部词汇':applied.units.map(key => unitLabel(key).replaceAll(' ', '\u00a0')).join('、');
-    const complete = !retryMode && !dueMode && applied.mode === 'custom' && allCustomUnitsComplete(customUnitProgress());
+    const label=applied.mode==='basic'?'基础抽考 · 从 '+applied.count+' 词中抽取 '+targetSize(courseWords,true)+' 词':applied.units.map(key => unitLabel(key).replaceAll(' ', '\u00a0')).join('、');
+    const complete = !retryMode && !dueMode && runComplete() && roundCount !== ROUND_SIZE;
     const roundStat = document.getElementById('roundProgressStat');
     roundStat.hidden = complete;
     roundStat.parentElement.classList.toggle('scope-complete', complete);
     actual.textContent = dueMode ? '正在练习：今日到期复习 · '+pool.length+' 词'
-      : retryMode ? '正在重练 · '+wrongPool.length+' 个待掌握词'
-      : complete ? label+' 已完成' : '正在练习：'+label+' · '+applied.count+'\u00a0词';
+      : retryMode ? (reviewSession?.type==='consolidate'?'正在巩固':'正在重练')+' · '+pool.length+' 词'
+      : complete ? label+' 已完成' : '正在练习：'+label+(applied.mode==='basic'?'':' · '+applied.count+'\u00a0词');
     items.forEach(item=>{
       const selected=!retryMode&&!dueMode&&item.dataset.panel===applied.mode;
       item.classList.toggle('is-current',selected);
       const trigger=item.querySelector('.fluid-trigger');if(selected)trigger.setAttribute('aria-current','true');else trigger.removeAttribute('aria-current');
       const badge=item.querySelector('.current-badge');if(badge)badge.hidden=!selected;
     });
-    const pending=applied.mode!=='custom'||JSON.stringify([...scopeUnits].sort())!==JSON.stringify([...applied.units].sort());
-    const draft=document.getElementById('draftStatus');
-    const n=spellingCount(validWords().filter(w=>scopeUnits.includes(unitKeyOf(w))));
-    draft.textContent=n===0?'尚未选择单元':pending?'待应用：'+scopeRangeText()+' · '+n+' 词':complete?'当前范围已完成 · '+n+' 词':'当前范围已应用 · '+n+' 词';
-    draft.classList.toggle('pending',pending);
+    renderScopePreview();
     elModeBasic.textContent=!retryMode&&applied.mode==='basic'?'当前使用基础模式':'切换到基础模式';
-    elModeCustom.textContent=scopeMode==='custom'?'正在编辑自定义范围':'编辑自定义范围';
   }
   function captureApplied(){applied={mode:activeUnits.length?'custom':'basic',units:activeUnits.slice(),count:spellingCount(scopeWords())};updateScopeStatus();}
   // Keep the underlying routines intact; only synchronize display after application.
@@ -7356,7 +8000,6 @@ loadPrefs();loadState();start();saveState();setInterval(updateClock,100);
   start=function(...args){const result=previousStart.apply(this,args);captureApplied();return result;};
   exitRetry=function(...args){const result=previousExit.apply(this,args);captureApplied();return result;};
   const scopeObserver=new MutationObserver(updateScopeStatus);
-  scopeObserver.observe(elScopeHint,{childList:true});
   scopeObserver.observe(elModeText,{childList:true});
   scopeObserver.observe(document.getElementById('unitProgress'),{childList:true});
   scopeObserver.observe(document.getElementById('retryBadge'),{childList:true});
