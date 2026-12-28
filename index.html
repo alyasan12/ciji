@@ -2219,6 +2219,13 @@ body { isolation: isolate; }
   box-shadow:inset 0 0 0 1px var(--accent-border);
 }
 #unitChips .uc-count { font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#unitChips .unit-chip[data-unit="NEW"] {
+  grid-column:1/-1; display:flex; flex-direction:row; justify-content:flex-start;
+  padding:8px 12px; min-height:43px; gap:7px; align-items:center;
+}
+#unitChips [data-unit="NEW"] svg {width:19px;height:19px;color:var(--accent-text);flex:none}
+#unitChips .release-caption {color:var(--muted);font-size:12px;font-weight:500}
+#unitChips [data-unit="NEW"] .uc-count {margin-left:auto}
 #rangePane { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px; align-items:end; }
 #rangePane label { min-width:0; display:grid; gap:7px; color:var(--muted); font-size:13px; }
 #rangePane select {
@@ -2855,7 +2862,7 @@ dialog:is(#testResultDialog,#unitCompleteDialog,#learningDialog,.choice-dialog):
       <span class="scope-arrow" aria-hidden="true">→</span>
       <label>结束单元<select class="mini-select" id="rangeTo"></select></label>
     </div>
-    <p id="scopeRule">区间只含正式单元。Test paper 可在「按单元选」中单独勾选。</p>
+    <p id="scopeRule">区间只含正式单元。「新增」和 Test paper 可在「按单元选」中勾选。</p>
     <div class="scope-actions">
       <div id="draftStatus" role="status" aria-atomic="true"></div>
       <button type="button" class="btn btn-mini" id="startScope" disabled>开始练习</button>
@@ -3185,7 +3192,7 @@ dialog:is(#testResultDialog,#unitCompleteDialog,#learningDialog,.choice-dialog):
 <!-- 词库（已内嵌，无需外部 words.js）-->
 <script>
 /* 校订词库：例句为本次编写，原条目映射用于保留旧记录。 */
-/* ENG3 词库，2026-11-24 更新。 */
+/* ENG3 词库，2026-12-28 更新。 */
 const WORDS = [
   {
     "cn": "荷兰语；荷兰人",
@@ -4338,6 +4345,229 @@ const WORDS = [
     "exampleCn": "这次失踪仍然是一个谜。"
   },
   {
+    "en": "envisioned",
+    "cn": "设想；展望",
+    "pos": "v.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Envisioned"
+    ],
+    "spellingVariants": [],
+    "example": "She envisioned a city with gardens on every roof.",
+    "exampleCn": "她设想了一座每个屋顶都有花园的城市。",
+    "formHint": "请用过去式"
+  },
+  {
+    "en": "painting herself into a corner",
+    "cn": "让自己陷入难以脱身的僵局",
+    "pos": "phr.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Painting herself into a corner"
+    ],
+    "spellingVariants": [],
+    "example": "By promising everyone a refund, she was painting herself into a corner.",
+    "exampleCn": "她向所有人承诺退款，让自己陷入了僵局。",
+    "formHint": "用现在分词和女性单数反身代词"
+  },
+  {
+    "en": "open to interpretation",
+    "cn": "可作多种理解；见仁见智",
+    "pos": "phr.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Open to interpretation"
+    ],
+    "spellingVariants": [],
+    "example": "The ending of the novel is open to interpretation.",
+    "exampleCn": "这本小说的结局可以有多种解读。"
+  },
+  {
+    "en": "implies",
+    "cn": "暗示；意味着",
+    "pos": "v.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Implies"
+    ],
+    "spellingVariants": [],
+    "example": "A smile sometimes implies agreement.",
+    "exampleCn": "微笑有时意味着赞同。",
+    "formHint": "用第三人称单数"
+  },
+  {
+    "en": "discharges",
+    "cn": "排放物；废液",
+    "pos": "n.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Discharges"
+    ],
+    "spellingVariants": [],
+    "example": "The factory must reduce its discharges into the river.",
+    "exampleCn": "工厂必须减少排入河中的废液。",
+    "formHint": "请用复数"
+  },
+  {
+    "en": "an opening",
+    "cn": "机会；切入点",
+    "pos": "n.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "An opening"
+    ],
+    "spellingVariants": [],
+    "example": "A pause in the debate gave me an opening to speak.",
+    "exampleCn": "辩论中的短暂停顿让我有机会发言。",
+    "formHint": "含不定冠词"
+  },
+  {
+    "en": "sociopolitical",
+    "cn": "社会政治的",
+    "pos": "adj.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Sociopolitical"
+    ],
+    "spellingVariants": [
+      "socio-political"
+    ],
+    "example": "The film explores the sociopolitical roots of the conflict.",
+    "exampleCn": "这部电影探讨了冲突的社会政治根源。",
+    "answers": [
+      "socio-political"
+    ]
+  },
+  {
+    "en": "refuse",
+    "cn": "垃圾；废料",
+    "pos": "n.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Refuse"
+    ],
+    "spellingVariants": [],
+    "example": "Workers collect household refuse twice a week.",
+    "exampleCn": "工人们每周收集两次生活垃圾。",
+    "formHint": "用不可数名词"
+  },
+  {
+    "en": "methodically",
+    "cn": "有条不紊地；有条理地",
+    "pos": "adv.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Methodically"
+    ],
+    "spellingVariants": [],
+    "example": "He checked each figure methodically.",
+    "exampleCn": "他有条不紊地核对了每个数字。"
+  },
+  {
+    "en": "crafted",
+    "cn": "精心制作；精心打造",
+    "pos": "v.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Crafted"
+    ],
+    "spellingVariants": [],
+    "example": "The artist crafted a bird from a single piece of wood.",
+    "exampleCn": "艺术家用一整块木头精心雕出了一只鸟。",
+    "formHint": "请用过去式"
+  },
+  {
+    "en": "taps into",
+    "cn": "利用；汲取；发掘",
+    "pos": "phr.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Taps into"
+    ],
+    "spellingVariants": [],
+    "example": "The project taps into the skills of local artists.",
+    "exampleCn": "这个项目发挥了当地艺术家的专长。",
+    "formHint": "动词用第三人称单数"
+  },
+  {
+    "en": "echo",
+    "cn": "回响；呼应",
+    "pos": "v.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Echo"
+    ],
+    "spellingVariants": [],
+    "example": "Our voices echo in the empty hall.",
+    "exampleCn": "我们的声音在空荡荡的大厅里回响。"
+  },
+  {
+    "en": "comes in",
+    "cn": "派上用场；发挥作用",
+    "pos": "phr.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Comes in"
+    ],
+    "spellingVariants": [],
+    "example": "This is where your training comes in.",
+    "exampleCn": "这时你受过的训练就派上用场了。",
+    "formHint": "动词用第三人称单数"
+  },
+  {
+    "en": "ignite",
+    "cn": "点燃；激发",
+    "pos": "v.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Ignite"
+    ],
+    "spellingVariants": [],
+    "example": "A good question can ignite a lively debate.",
+    "exampleCn": "一个好问题可以引发一场热烈的辩论。"
+  },
+  {
+    "en": "concentric",
+    "cn": "同心的；有共同圆心的",
+    "pos": "adj.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Concentric"
+    ],
+    "spellingVariants": [],
+    "example": "A drop of rain made concentric circles on the pond.",
+    "exampleCn": "一滴雨落在池塘里，泛起一圈圈同心涟漪。"
+  },
+  {
+    "en": "ridges",
+    "cn": "脊；隆起的棱线",
+    "pos": "n.",
+    "u": "U3",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Ridges"
+    ],
+    "spellingVariants": [],
+    "example": "Run your finger along the ridges on the shell.",
+    "exampleCn": "用手指沿着贝壳上凸起的棱线摸一摸。",
+    "formHint": "请用复数"
+  },
+  {
     "cn": "总计达",
     "en": "add up to",
     "pos": "phr.",
@@ -4854,6 +5084,268 @@ const WORDS = [
     "spellingVariants": [],
     "example": "The journey was fraught with difficulties.",
     "exampleCn": "这段旅程充满了困难。"
+  },
+  {
+    "en": "has to do with",
+    "cn": "与……有关；涉及",
+    "pos": "phr.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Has to do with"
+    ],
+    "spellingVariants": [],
+    "example": "The delay has to do with the weather.",
+    "exampleCn": "延误和天气有关。",
+    "formHint": "动词用第三人称单数"
+  },
+  {
+    "en": "phenomenon",
+    "cn": "现象",
+    "pos": "n.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Phenomenon"
+    ],
+    "spellingVariants": [],
+    "example": "A rainbow is a natural phenomenon.",
+    "exampleCn": "彩虹是一种自然现象。",
+    "formHint": "请用单数"
+  },
+  {
+    "en": "cope with",
+    "cn": "应对；处理困难",
+    "pos": "phr.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Cope with"
+    ],
+    "spellingVariants": [],
+    "example": "How do you cope with exam stress?",
+    "exampleCn": "你如何应对考试压力？"
+  },
+  {
+    "en": "complexity",
+    "cn": "复杂性；复杂程度",
+    "pos": "n.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Complexity"
+    ],
+    "spellingVariants": [],
+    "example": "We underestimated the complexity of the task.",
+    "exampleCn": "我们低估了任务的复杂性。"
+  },
+  {
+    "en": "generic",
+    "cn": "通用的；一般性的",
+    "pos": "adj.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Generic"
+    ],
+    "spellingVariants": [],
+    "example": "She gave a generic answer that could apply to anyone.",
+    "exampleCn": "她给出了一个适用于任何人的笼统回答。"
+  },
+  {
+    "en": "break down",
+    "cn": "出故障；停止运转",
+    "pos": "phr.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Break down"
+    ],
+    "spellingVariants": [],
+    "example": "Old machines can break down without warning.",
+    "exampleCn": "老旧机器可能毫无预兆地出故障。"
+  },
+  {
+    "en": "take its place",
+    "cn": "接替它的位置；取而代之",
+    "pos": "phr.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Take its place"
+    ],
+    "spellingVariants": [],
+    "example": "When one tree dies, another can take its place.",
+    "exampleCn": "一棵树枯死后，另一棵树可以取而代之。",
+    "formHint": "用第三人称单数中性物主代词"
+  },
+  {
+    "en": "anonymous",
+    "cn": "匿名的；不具名的",
+    "pos": "adj.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Anonymous"
+    ],
+    "spellingVariants": [],
+    "example": "The donor chose to remain anonymous.",
+    "exampleCn": "捐赠者选择匿名。"
+  },
+  {
+    "en": "complementary",
+    "cn": "互补的；相辅相成的",
+    "pos": "adj.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Complementary"
+    ],
+    "spellingVariants": [],
+    "example": "The two designers have complementary skills.",
+    "exampleCn": "这两位设计师的技能互补。"
+  },
+  {
+    "en": "accomplished",
+    "cn": "完成；达成",
+    "pos": "v.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Accomplished"
+    ],
+    "spellingVariants": [],
+    "example": "The team accomplished its goal in six weeks.",
+    "exampleCn": "团队用六周时间达成了目标。",
+    "formHint": "请用过去式"
+  },
+  {
+    "en": "a flock, school, or herd",
+    "cn": "鸟群、鱼群或兽群",
+    "pos": "phr.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "A flock, school, or herd"
+    ],
+    "spellingVariants": [
+      "a flock, a school, or a herd"
+    ],
+    "example": "An animal may be safer in a flock, school, or herd.",
+    "exampleCn": "动物在鸟群、鱼群或兽群中可能更安全。",
+    "optionalCommas": true,
+    "formHint": "以不定冠词开头，逗号可省略",
+    "answers": [
+      "a flock, a school, or a herd"
+    ]
+  },
+  {
+    "en": "mate",
+    "cn": "配偶；交配对象",
+    "pos": "n.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Mate"
+    ],
+    "spellingVariants": [],
+    "example": "The bird sang to attract a mate.",
+    "exampleCn": "那只鸟鸣叫着吸引配偶。"
+  },
+  {
+    "en": "strikes",
+    "cn": "突然袭击；攻击",
+    "pos": "v.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Strikes"
+    ],
+    "spellingVariants": [],
+    "example": "The hawk strikes before its prey can escape.",
+    "exampleCn": "猎物还来不及逃跑，鹰就发起了攻击。",
+    "formHint": "用第三人称单数"
+  },
+  {
+    "en": "scattering",
+    "cn": "四散奔逃；散开",
+    "pos": "v.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Scattering"
+    ],
+    "spellingVariants": [],
+    "example": "The loud noise sent the pigeons scattering.",
+    "exampleCn": "那声巨响惊得鸽子四散飞去。",
+    "formHint": "动词用 -ing 形式"
+  },
+  {
+    "en": "fracture into",
+    "cn": "分裂成；碎裂成",
+    "pos": "phr.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Fracture into"
+    ],
+    "spellingVariants": [],
+    "example": "Under pressure, the group began to fracture into smaller teams.",
+    "exampleCn": "在压力之下，群体开始分裂成几个小队。"
+  },
+  {
+    "en": "cues",
+    "cn": "信号；提示性线索",
+    "pos": "n.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Cues"
+    ],
+    "spellingVariants": [],
+    "example": "The dancers watched for cues from the conductor.",
+    "exampleCn": "舞者们留意着指挥发出的信号。",
+    "formHint": "请用复数"
+  },
+  {
+    "en": "shrewd",
+    "cn": "精明的；有眼光的",
+    "pos": "adj.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Shrewd"
+    ],
+    "spellingVariants": [],
+    "example": "Buying the land early was a shrewd decision.",
+    "exampleCn": "早早买下那块地是个精明的决定。"
+  },
+  {
+    "en": "underscore",
+    "cn": "强调；凸显",
+    "pos": "v.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Underscore"
+    ],
+    "spellingVariants": [],
+    "example": "These results underscore the need for better training.",
+    "exampleCn": "这些结果凸显了改进培训的必要性。"
+  },
+  {
+    "en": "the bottom line",
+    "cn": "根本要点；关键结论",
+    "pos": "phr.",
+    "u": "U5",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "The bottom line"
+    ],
+    "spellingVariants": [],
+    "example": "The bottom line is that we need more time.",
+    "exampleCn": "归根结底，我们需要更多时间。",
+    "formHint": "含定冠词"
   },
   {
     "cn": "限制",
@@ -5512,6 +6004,230 @@ const WORDS = [
     "exampleCn": "这把锁的机械结构很简单。"
   },
   {
+    "en": "lexicon",
+    "cn": "词汇；词汇总库",
+    "pos": "n.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Lexicon"
+    ],
+    "spellingVariants": [],
+    "example": "New words enter the English lexicon every year.",
+    "exampleCn": "每年都有新词进入英语词汇库。"
+  },
+  {
+    "en": "constitutes",
+    "cn": "构成；组成",
+    "pos": "v.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Constitutes"
+    ],
+    "spellingVariants": [],
+    "example": "Water constitutes most of the mass of a cucumber.",
+    "exampleCn": "水占了黄瓜质量的大部分。",
+    "formHint": "用第三人称单数"
+  },
+  {
+    "en": "glossary",
+    "cn": "词汇表；术语汇编",
+    "pos": "n.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Glossary"
+    ],
+    "spellingVariants": [],
+    "example": "The glossary explains the technical terms in this chapter.",
+    "exampleCn": "术语表解释了本章的专业词汇。"
+  },
+  {
+    "en": "appreciate",
+    "cn": "理解；意识到",
+    "pos": "v.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Appreciate"
+    ],
+    "spellingVariants": [],
+    "example": "I now appreciate how much effort the work takes.",
+    "exampleCn": "我现在明白这项工作要付出多少努力。"
+  },
+  {
+    "en": "fell outside my conceptual horizon",
+    "cn": "超出了我的认知范围",
+    "pos": "phr.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Fell outside my conceptual horizon"
+    ],
+    "spellingVariants": [],
+    "example": "At the time, the idea of a city without cars fell outside my conceptual horizon.",
+    "exampleCn": "当时，我还无法想象一座没有汽车的城市。",
+    "formHint": "动词用过去式，含第一人称单数物主代词"
+  },
+  {
+    "en": "skeptical",
+    "cn": "持怀疑态度的",
+    "pos": "adj.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Skeptical"
+    ],
+    "spellingVariants": [
+      "sceptical"
+    ],
+    "example": "She was skeptical about the results of the survey.",
+    "exampleCn": "她对调查结果持怀疑态度。",
+    "answers": [
+      "sceptical"
+    ]
+  },
+  {
+    "en": "hew suspiciously close to",
+    "cn": "与……相似得令人起疑；紧贴……",
+    "pos": "phr.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Hew suspiciously close to"
+    ],
+    "spellingVariants": [],
+    "example": "The two reports hew suspiciously close to the original press release.",
+    "exampleCn": "两份报道都与原新闻稿相似得令人起疑。",
+    "formHint": "动词用原形，含表示怀疑的副词"
+  },
+  {
+    "en": "flip through",
+    "cn": "快速翻阅；浏览",
+    "pos": "phr.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Flip through"
+    ],
+    "spellingVariants": [],
+    "example": "I like to flip through a magazine on the train.",
+    "exampleCn": "我喜欢在火车上随手翻翻杂志。"
+  },
+  {
+    "en": "profound bliss",
+    "cn": "深切的幸福；极度的喜悦",
+    "pos": "phr.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Profound bliss"
+    ],
+    "spellingVariants": [],
+    "example": "She felt a sense of profound bliss as the music began.",
+    "exampleCn": "音乐响起时，她感到无比幸福。"
+  },
+  {
+    "en": "contours",
+    "cn": "轮廓；外形",
+    "pos": "n.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Contours"
+    ],
+    "spellingVariants": [],
+    "example": "The map shows the contours of the valley.",
+    "exampleCn": "这张地图标出了山谷的轮廓。",
+    "formHint": "请用复数"
+  },
+  {
+    "en": "categorization",
+    "cn": "分类；归类",
+    "pos": "n.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Categorization"
+    ],
+    "spellingVariants": [
+      "categorisation"
+    ],
+    "example": "The categorization of books by subject makes them easier to find.",
+    "exampleCn": "按主题给图书分类让查找更方便。",
+    "answers": [
+      "categorisation"
+    ]
+  },
+  {
+    "en": "abstract",
+    "cn": "抽象的",
+    "pos": "adj.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Abstract"
+    ],
+    "spellingVariants": [],
+    "example": "Pictures can help children understand abstract ideas.",
+    "exampleCn": "图片能帮助孩子理解抽象概念。"
+  },
+  {
+    "en": "in large part",
+    "cn": "在很大程度上；多半",
+    "pos": "phr.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "In large part"
+    ],
+    "spellingVariants": [],
+    "example": "We succeeded in large part because of her patience.",
+    "exampleCn": "我们能成功，很大程度上是因为她有耐心。"
+  },
+  {
+    "en": "make sense of",
+    "cn": "理解；弄懂",
+    "pos": "phr.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Make sense of"
+    ],
+    "spellingVariants": [],
+    "example": "Can you make sense of these numbers?",
+    "exampleCn": "你能看懂这些数字吗？"
+  },
+  {
+    "en": "the same goes for",
+    "cn": "同样适用于……",
+    "pos": "phr.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "The same goes for"
+    ],
+    "spellingVariants": [],
+    "example": "Rest matters for athletes, and the same goes for students.",
+    "exampleCn": "休息对运动员很重要，学生也一样。",
+    "formHint": "含定冠词"
+  },
+  {
+    "en": "a glimpse of",
+    "cn": "对……的一瞥；对……的初步了解",
+    "pos": "phr.",
+    "u": "U6",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "A glimpse of"
+    ],
+    "spellingVariants": [],
+    "example": "The letter gives us a glimpse of her early life.",
+    "exampleCn": "这封信让我们得以一窥她早年的生活。",
+    "formHint": "含不定冠词"
+  },
+  {
     "cn": "遗传学家",
     "en": "geneticist",
     "pos": "n.",
@@ -5961,6 +6677,337 @@ const WORDS = [
     "spellingVariants": [],
     "example": "The mischievous puppy hid my shoes.",
     "exampleCn": "那只顽皮的小狗藏起了我的鞋子。"
+  },
+  {
+    "en": "crisp",
+    "cn": "清新干冷的；凉爽宜人的",
+    "pos": "adj.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Crisp"
+    ],
+    "spellingVariants": [],
+    "example": "We went for a walk in the crisp morning air.",
+    "exampleCn": "我们在清凉的晨风中散步。"
+  },
+  {
+    "en": "hinterlands",
+    "cn": "腹地；偏远的内陆地区",
+    "pos": "n.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Hinterlands"
+    ],
+    "spellingVariants": [],
+    "example": "The railway links the coast to the hinterlands.",
+    "exampleCn": "这条铁路连接着海岸和内陆腹地。",
+    "formHint": "请用复数"
+  },
+  {
+    "en": "had the distinction of",
+    "cn": "拥有……的殊荣；以……而与众不同",
+    "pos": "phr.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Had the distinction of"
+    ],
+    "spellingVariants": [],
+    "example": "She had the distinction of being the first woman to lead the team.",
+    "exampleCn": "她有幸成为首位带领这支队伍的女性。",
+    "formHint": "动词用过去式"
+  },
+  {
+    "en": "numbering",
+    "cn": "计有；总数达",
+    "pos": "v.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Numbering"
+    ],
+    "spellingVariants": [],
+    "example": "A crowd numbering several hundred gathered outside.",
+    "exampleCn": "数百人聚集在外面。",
+    "formHint": "动词用 -ing 形式"
+  },
+  {
+    "en": "longevity",
+    "cn": "长寿；长命",
+    "pos": "n.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Longevity"
+    ],
+    "spellingVariants": [],
+    "example": "The island is known for the longevity of its residents.",
+    "exampleCn": "这座岛以居民长寿闻名。"
+  },
+  {
+    "en": "involuntary",
+    "cn": "非自愿的；不由自主的",
+    "pos": "adj.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Involuntary"
+    ],
+    "spellingVariants": [],
+    "example": "He gave an involuntary shiver.",
+    "exampleCn": "他不由自主地打了个寒战。"
+  },
+  {
+    "en": "life span",
+    "cn": "寿命；生命周期",
+    "pos": "n.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Life span"
+    ],
+    "spellingVariants": [
+      "lifespan",
+      "life-span"
+    ],
+    "example": "The average life span of a butterfly varies by species.",
+    "exampleCn": "蝴蝶的平均寿命因种类而异。",
+    "answers": [
+      "lifespan",
+      "life-span"
+    ]
+  },
+  {
+    "en": "fallen on hard scientific times",
+    "cn": "在科学界陷入困境；在学界失宠",
+    "pos": "phr.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Fallen on hard scientific times"
+    ],
+    "spellingVariants": [],
+    "example": "The theory has fallen on hard scientific times as new evidence has emerged.",
+    "exampleCn": "随着新证据出现，这一理论在科学界逐渐失宠。",
+    "formHint": "动词用过去分词，含表示科学的形容词"
+  },
+  {
+    "en": "confer",
+    "cn": "赋予；授予",
+    "pos": "v.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Confer"
+    ],
+    "spellingVariants": [],
+    "example": "The university will confer an honorary degree on the writer.",
+    "exampleCn": "这所大学将授予这位作家荣誉学位。"
+  },
+  {
+    "en": "turning up",
+    "cn": "发现；找出",
+    "pos": "phr.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Turning up"
+    ],
+    "spellingVariants": [],
+    "example": "The team keeps turning up new evidence.",
+    "exampleCn": "团队不断发现新的证据。",
+    "formHint": "动词用 -ing 形式"
+  },
+  {
+    "en": "ultimately",
+    "cn": "最终；归根结底",
+    "pos": "adv.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Ultimately"
+    ],
+    "spellingVariants": [],
+    "example": "The choice is ultimately yours.",
+    "exampleCn": "最终还是由你来选择。"
+  },
+  {
+    "en": "coupling",
+    "cn": "结合；连接",
+    "pos": "v.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Coupling"
+    ],
+    "spellingVariants": [],
+    "example": "By coupling theory with practice, the course helps students learn.",
+    "exampleCn": "这门课把理论和实践结合起来，帮助学生学习。",
+    "formHint": "动词用 -ing 形式"
+  },
+  {
+    "en": "set out to",
+    "cn": "着手去做；立志实现",
+    "pos": "phr.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Set out to"
+    ],
+    "spellingVariants": [],
+    "example": "We set out to discover why the lake was shrinking.",
+    "exampleCn": "我们着手查明湖泊缩小的原因。"
+  },
+  {
+    "en": "conversely",
+    "cn": "相反地；反过来说",
+    "pos": "adv.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Conversely"
+    ],
+    "spellingVariants": [],
+    "example": "Higher prices can reduce demand. Conversely, lower prices can increase it.",
+    "exampleCn": "涨价可能使需求减少。反过来，降价可能使需求增加。"
+  },
+  {
+    "en": "outnumbering",
+    "cn": "在数量上超过",
+    "pos": "v.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Outnumbering"
+    ],
+    "spellingVariants": [],
+    "example": "With visitors outnumbering residents, the island felt crowded.",
+    "exampleCn": "游客比居民还多，岛上显得很拥挤。",
+    "formHint": "动词用 -ing 形式"
+  },
+  {
+    "en": "implication",
+    "cn": "言外之意；可能的推论",
+    "pos": "n.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Implication"
+    ],
+    "spellingVariants": [],
+    "example": "The implication was that we would need more time.",
+    "exampleCn": "言下之意是我们还需要更多时间。",
+    "formHint": "请用单数"
+  },
+  {
+    "en": "teasing out",
+    "cn": "仔细梳理出；提取出",
+    "pos": "phr.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Teasing out"
+    ],
+    "spellingVariants": [],
+    "example": "The researchers are teasing out patterns in the data.",
+    "exampleCn": "研究人员正在仔细梳理数据中的规律。",
+    "formHint": "动词用 -ing 形式"
+  },
+  {
+    "en": "component",
+    "cn": "组成部分；成分",
+    "pos": "n.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Component"
+    ],
+    "spellingVariants": [],
+    "example": "Trust is a key component of teamwork.",
+    "exampleCn": "信任是团队合作的关键组成部分。"
+  },
+  {
+    "en": "metabolism",
+    "cn": "新陈代谢",
+    "pos": "n.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Metabolism"
+    ],
+    "spellingVariants": [],
+    "example": "The researchers studied how sleep affects metabolism.",
+    "exampleCn": "研究人员考察了睡眠对新陈代谢的影响。"
+  },
+  {
+    "en": "dubbing",
+    "cn": "把……称为；给……起绰号",
+    "pos": "v.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Dubbing"
+    ],
+    "spellingVariants": [],
+    "example": "Fans are dubbing the young runner the next champion.",
+    "exampleCn": "粉丝们把这位年轻的跑者称为下一位冠军。",
+    "formHint": "动词用 -ing 形式"
+  },
+  {
+    "en": "intake",
+    "cn": "摄入量",
+    "pos": "n.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Intake"
+    ],
+    "spellingVariants": [],
+    "example": "She recorded her daily water intake.",
+    "exampleCn": "她记录了自己每天的饮水量。"
+  },
+  {
+    "en": "outcomes",
+    "cn": "结果；成效",
+    "pos": "n.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Outcomes"
+    ],
+    "spellingVariants": [],
+    "example": "The two methods produced different outcomes.",
+    "exampleCn": "两种方法产生了不同的结果。",
+    "formHint": "请用复数"
+  },
+  {
+    "en": "account for",
+    "cn": "占……比例；解释……的原因",
+    "pos": "phr.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Account for"
+    ],
+    "spellingVariants": [],
+    "example": "Online sales account for half of our revenue.",
+    "exampleCn": "线上销售占我们收入的一半。"
+  },
+  {
+    "en": "ripe",
+    "cn": "高龄的；年迈的",
+    "pos": "adj.",
+    "u": "U8",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Ripe"
+    ],
+    "spellingVariants": [],
+    "example": "My grandfather lived to the ripe old age of ninety-eight.",
+    "exampleCn": "我祖父活到了九十八岁高龄。",
+    "formHint": "形容年纪"
   },
   {
     "cn": "史无前例的",
@@ -6687,7 +7734,398 @@ const WORDS = [
       "impede"
     ],
     "spellingVariants": []
+  },
+  {
+    "en": "scheming",
+    "cn": "诡计多端的；工于心计的",
+    "pos": "adj.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Scheming"
+    ],
+    "spellingVariants": [],
+    "example": "The story follows a scheming prince who wants the throne.",
+    "exampleCn": "故事讲述了一位觊觎王位、工于心计的王子。",
+    "formHint": "形容词用 -ing 形式"
+  },
+  {
+    "en": "weave",
+    "cn": "编织；编造",
+    "pos": "v.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Weave"
+    ],
+    "spellingVariants": [],
+    "example": "A good storyteller can weave facts into a tale.",
+    "exampleCn": "讲故事的高手能把事实编进故事里。"
+  },
+  {
+    "en": "boost",
+    "cn": "提升；增强",
+    "pos": "v.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Boost"
+    ],
+    "spellingVariants": [],
+    "example": "Small successes can boost your confidence.",
+    "exampleCn": "小小的成功能增强你的信心。"
+  },
+  {
+    "en": "cover up",
+    "cn": "掩盖；隐瞒",
+    "pos": "phr.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Cover up"
+    ],
+    "spellingVariants": [],
+    "example": "He tried to cover up his mistake.",
+    "exampleCn": "他试图掩盖自己的错误。"
+  },
+  {
+    "en": "boasting",
+    "cn": "吹嘘；自夸",
+    "pos": "v.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Boasting"
+    ],
+    "spellingVariants": [],
+    "example": "He kept boasting about his high score.",
+    "exampleCn": "他一直在吹嘘自己的高分。",
+    "formHint": "动词用 -ing 形式"
+  },
+  {
+    "en": "untruths",
+    "cn": "不实之词；谎言",
+    "pos": "n.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Untruths"
+    ],
+    "spellingVariants": [],
+    "example": "The article contained several untruths.",
+    "exampleCn": "这篇文章里有几处不实之词。",
+    "formHint": "请用复数"
+  },
+  {
+    "en": "so much so that",
+    "cn": "到了如此程度，以至于……",
+    "pos": "phr.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "So much so that"
+    ],
+    "spellingVariants": [],
+    "example": "She loved the town, so much so that she decided to stay.",
+    "exampleCn": "她很喜欢这座小镇，甚至决定留下来。"
+  },
+  {
+    "en": "mislead",
+    "cn": "误导；使人产生错误印象",
+    "pos": "v.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Mislead"
+    ],
+    "spellingVariants": [],
+    "example": "A poor choice of scale can mislead readers.",
+    "exampleCn": "比例尺选得不当可能会误导读者。"
+  },
+  {
+    "en": "failings",
+    "cn": "弱点；缺点",
+    "pos": "n.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Failings"
+    ],
+    "spellingVariants": [],
+    "example": "We all have our failings.",
+    "exampleCn": "我们都有自己的缺点。",
+    "formHint": "请用复数"
+  },
+  {
+    "en": "manipulate",
+    "cn": "操纵；摆布",
+    "pos": "v.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Manipulate"
+    ],
+    "spellingVariants": [],
+    "example": "Some ads try to manipulate our emotions.",
+    "exampleCn": "一些广告试图操纵我们的情绪。"
+  },
+  {
+    "en": "arose",
+    "cn": "出现；产生",
+    "pos": "v.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Arose"
+    ],
+    "spellingVariants": [],
+    "example": "A new problem arose during the meeting.",
+    "exampleCn": "会议期间出现了一个新问题。",
+    "formHint": "请用过去式"
+  },
+  {
+    "en": "emergence",
+    "cn": "出现；兴起",
+    "pos": "n.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Emergence"
+    ],
+    "spellingVariants": [],
+    "example": "The exhibition traces the emergence of modern art.",
+    "exampleCn": "展览追溯了现代艺术的兴起。"
+  },
+  {
+    "en": "something of a",
+    "cn": "算得上是一个；有几分……",
+    "pos": "phr.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Something of a"
+    ],
+    "spellingVariants": [],
+    "example": "My aunt is something of a local celebrity.",
+    "exampleCn": "我姨妈在当地也算是个名人。"
+  },
+  {
+    "en": "for the sake of",
+    "cn": "为了……起见",
+    "pos": "phr.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "For the sake of"
+    ],
+    "spellingVariants": [],
+    "example": "For the sake of clarity, I drew a diagram.",
+    "exampleCn": "为了表达清楚，我画了一张示意图。"
+  },
+  {
+    "en": "can't resist",
+    "cn": "忍不住；无法抗拒",
+    "pos": "phr.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Can't resist"
+    ],
+    "spellingVariants": [
+      "cannot resist"
+    ],
+    "example": "I can't resist a good mystery novel.",
+    "exampleCn": "我无法抗拒一本精彩的推理小说。",
+    "formHint": "可用缩写",
+    "answers": [
+      "cannot resist"
+    ]
+  },
+  {
+    "en": "peeking",
+    "cn": "偷看；匆匆瞥一眼",
+    "pos": "v.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Peeking"
+    ],
+    "spellingVariants": [],
+    "example": "The children were peeking through the curtains.",
+    "exampleCn": "孩子们正隔着窗帘缝偷看。",
+    "formHint": "动词用 -ing 形式"
+  },
+  {
+    "en": "deliberately",
+    "cn": "故意地；有意地",
+    "pos": "adv.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Deliberately"
+    ],
+    "spellingVariants": [],
+    "example": "She deliberately left the final page blank.",
+    "exampleCn": "她特意把最后一页留空。"
+  },
+  {
+    "en": "reasoned",
+    "cn": "合乎逻辑的；经过推理的",
+    "pos": "adj.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Reasoned"
+    ],
+    "spellingVariants": [],
+    "example": "He offered a reasoned response to the criticism.",
+    "exampleCn": "他对批评作出了有理有据的回应。",
+    "formHint": "形容词用 -ed 形式"
+  },
+  {
+    "en": "forging",
+    "cn": "伪造（签名、文件等）",
+    "pos": "v.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Forging"
+    ],
+    "spellingVariants": [],
+    "example": "He admitted forging the signature.",
+    "exampleCn": "他承认伪造了签名。",
+    "formHint": "动词用 -ing 形式"
+  },
+  {
+    "en": "put himself or herself in someone else's shoes",
+    "cn": "设身处地理解他人",
+    "pos": "phr.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Put himself or herself in someone else's shoes"
+    ],
+    "spellingVariants": [
+      "put himself in someone else's shoes",
+      "put herself in someone else's shoes"
+    ],
+    "example": "A good listener tries to put himself or herself in someone else's shoes.",
+    "exampleCn": "善于倾听的人会试着站在别人的立场上思考。",
+    "formHint": "用反身代词，男女可任选或并列",
+    "answers": [
+      "put himself in someone else's shoes",
+      "put herself in someone else's shoes",
+      "put oneself in someone else's shoes"
+    ]
+  },
+  {
+    "en": "facility",
+    "cn": "天赋；熟练做某事的能力",
+    "pos": "n.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Facility"
+    ],
+    "spellingVariants": [],
+    "example": "She has a remarkable facility for languages.",
+    "exampleCn": "她有非凡的语言天赋。"
+  },
+  {
+    "en": "put up little resistance to",
+    "cn": "对……几乎不作抵抗",
+    "pos": "phr.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Put up little resistance to"
+    ],
+    "spellingVariants": [],
+    "example": "The council put up little resistance to the proposal.",
+    "exampleCn": "议会对这项提议几乎没有表示反对。"
+  },
+  {
+    "en": "easier to swallow",
+    "cn": "更容易让人相信或接受",
+    "pos": "phr.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Easier to swallow"
+    ],
+    "spellingVariants": [],
+    "example": "The extra detail made his story easier to swallow.",
+    "exampleCn": "补充的细节使他的故事更容易让人相信。",
+    "formHint": "用比较级"
+  },
+  {
+    "en": "assess",
+    "cn": "评估；评价",
+    "pos": "v.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Assess"
+    ],
+    "spellingVariants": [],
+    "example": "We need to assess the risks first.",
+    "exampleCn": "我们需要先评估风险。"
+  },
+  {
+    "en": "prejudices",
+    "cn": "偏见；成见",
+    "pos": "n.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Prejudices"
+    ],
+    "spellingVariants": [],
+    "example": "Travel can challenge our prejudices.",
+    "exampleCn": "旅行能让我们重新审视自己的成见。",
+    "formHint": "请用复数"
+  },
+  {
+    "en": "frontier",
+    "cn": "新领域；前沿",
+    "pos": "n.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Frontier"
+    ],
+    "spellingVariants": [],
+    "example": "The deep ocean is a frontier of exploration.",
+    "exampleCn": "深海是探索的前沿领域。"
+  },
+  {
+    "en": "twist",
+    "cn": "转折；意外的新变化",
+    "pos": "n.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Twist"
+    ],
+    "spellingVariants": [],
+    "example": "The story takes an unexpected twist in the last chapter.",
+    "exampleCn": "故事在最后一章出现了意想不到的转折。"
+  },
+  {
+    "en": "tall tales",
+    "cn": "荒诞夸张的故事；吹牛的故事",
+    "pos": "phr.",
+    "u": "U9",
+    "addedIn": "ENG3-20261228",
+    "legacy": [
+      "Tall tales"
+    ],
+    "spellingVariants": [],
+    "example": "He told tall tales about the size of the fish he caught.",
+    "exampleCn": "他吹起牛来，夸大了自己钓到的鱼的个头。",
+    "formHint": "请用复数"
   }
+
 ];
 
 </script>
@@ -6703,7 +8141,14 @@ const Learning = (() => {
   function addDays(value, n) { const [y,m,d] = value.split('-').map(Number); return day(new Date(y,m-1,d+n,12)); }
   function validDay(value) { if(typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const [y,m,d]=value.split('-').map(Number); return y>=2000 && y<=2200 && day(new Date(y,m-1,d,12))===value; }
   const accepted = w => [...new Set([w.en,...(w.answers||[])].map(norm))];
-  const matches = (value,w,kind='meaning') => (kind==='listen' ? [norm(w.en), ...(w.spellingVariants||[]).map(norm)] : accepted(w)).includes(norm(value));
+  function matches(value,w,kind='meaning') {
+    const choices = kind==='listen' ? [norm(w.en), ...(w.spellingVariants||[]).map(norm)] : accepted(w);
+    const input = norm(value);
+    if (!w.optionalCommas) return choices.includes(input);
+    // Allow spaces or punctuation between list items without skipping any words.
+    const withoutCommas = text => text.replace(/\s*,\s*/g,' ');
+    return choices.some(answer => withoutCommas(answer) === withoutCommas(input));
+  }
   function independentTarget(event, word) {
     if (!word || event.result !== 'right' || event.kind === 'listen' || event.hint || event.heard) return false;
     if (typeof event.target === 'boolean') return event.target;
@@ -6895,6 +8340,12 @@ let saveFailed=false, pendingImport=null, importGeneration=0, questionSerial=0, 
 let challengeStarted = false;
 let clock={active:false,elapsed:0,last:performance.now(),paused:false,autoHint:false};
 const UNIT_ORDER=['U3','U5','U6','U8','U9','TP'];
+const NEW_GROUP='NEW', RELEASE='ENG3-20261228';
+const inRelease = w => w.addedIn === RELEASE;
+function wordsForUnits(units) {
+  const includeNew = units.includes(NEW_GROUP);
+  return WORDS.filter(w => units.includes(unitKeyOf(w)) || (includeNew && inRelease(w)));
+}
 const WORD_MAP=new Map(WORDS.map(w=>[Learning.key(w),w]));
 function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 /* Ordinary practice is two passes through the selected spellings. Review queues
@@ -6980,13 +8431,34 @@ function expandBasicRun(words) {
   persistRun(run);
   return run;
 }
+// Apply the same monotone position mapping to both passes and their drafts.
+function expandedPosition(index, from, to) {
+  return Math.floor(index * to / from);
+}
+function expandVocabularyRun(old, words) {
+  const size = old.deck.length / 2, total = targetSize(words);
+  const additions = buildPracticeDeck(words.filter(inRelease));
+  if (additions.length !== 2*(total-size)) return null;
+  const deck = Array(2*total);
+  old.deck.forEach((w,i) => { deck[expandedPosition(i,size,total)] = w; });
+  let cursor = 0;
+  for (let i=0;i<deck.length;i++) if (!deck[i]) deck[i]=additions[cursor++];
+  const run = {...old,id:newId(),deck,expandedFrom:{id:old.id,size,cycle:old.cycle}};
+  persistRun(run);
+  return run;
+}
 function practicePosition(run, slot) {
-  if (!slot || (slot.cycle ?? 0) > run.cycle) return -1;
+  if (!slot || (slot.cycle ?? 0) > run.cycle || !Number.isInteger(slot.position)
+      || slot.position < 0 || slot.position >= 2*slot.size) return -1;
   const half = run.deck.length / 2;
   if (slot.id === run.id && slot.size === half) return slot.position;
-  const old = run.inherited;
-  if (!old || slot.id !== old.id || slot.size !== old.size || (slot.cycle ?? 0) > old.cycle) return -1;
-  return slot.position < old.size ? slot.position : slot.position + half - old.size;
+  const expanded = run.expandedFrom;
+  const matches = old => old && old.id === slot.id && old.size === slot.size && (slot.cycle ?? 0) <= old.cycle;
+  if (matches(expanded)) return expandedPosition(slot.position, expanded.size, half);
+  if (!matches(run.inherited)) return -1;
+  const size = expanded?.size ?? half;
+  const index = slot.position < slot.size ? slot.position : slot.position + size - slot.size;
+  return expanded ? expandedPosition(index, size, half) : index;
 }
 function restorePracticeRun(scope, words) {
   const local = localRuns.get(scope);
@@ -6996,8 +8468,7 @@ function restorePracticeRun(scope, words) {
   if (stored?.epoch !== state.epoch || typeof stored.id !== 'string'
       || !/^[a-zA-Z0-9_-]{8,100}$/.test(stored.id)
       || !Array.isArray(stored.entries) || !stored.entries.length
-      || (scope === OLD_BASIC_SCOPE ? stored.entries.length > 2 * targetSize(words)
-        : stored.entries.length !== 2 * targetSize(words))
+      || stored.entries.length > 2 * targetSize(words) || stored.entries.length % 2 !== 0
       || !Number.isSafeInteger(stored.cycle) || stored.cycle < 0 || stored.cycle > 100000) return null;
 
   const size = stored.entries.length / 2;
@@ -7016,6 +8487,19 @@ function restorePracticeRun(scope, words) {
       && prior.cycle >= 0 && prior.cycle <= run.cycle) {
     run.inherited = {id:prior.id, size:prior.size, cycle:prior.cycle};
   }
+  if (scope !== OLD_BASIC_SCOPE && size !== targetSize(words)) {
+    const before = words.filter(w => !inRelease(w));
+    if (size !== spellingCount(before) || deck.some(inRelease)) return null;
+    return expandVocabularyRun(run,words);
+  }
+  const previous = stored.expandedFrom;
+  if (previous && typeof previous.id === 'string' && /^[a-zA-Z0-9_-]{8,100}$/.test(previous.id)
+      && previous.id !== run.id && Number.isSafeInteger(previous.cycle)
+      && previous.cycle >= 0 && previous.cycle <= run.cycle
+      && previous.size > 0 && previous.size < size
+      && previous.size === spellingCount(words.filter(w => !inRelease(w)))) {
+    run.expandedFrom = {id:previous.id,size:previous.size,cycle:previous.cycle};
+  }
   localRuns.set(scope, run);
   return run;
 }
@@ -7028,7 +8512,7 @@ function persistRun(run) {
   localRuns.set(run.scope,run);
   try {
     localStorage.setItem(PRACTICE_KEY + run.scope, JSON.stringify({
-      id:run.id, epoch:run.epoch, cycle:run.cycle, inherited:run.inherited, entries:run.deck.map(wordIdentity)
+      id:run.id, epoch:run.epoch, cycle:run.cycle, inherited:run.inherited, expandedFrom:run.expandedFrom, entries:run.deck.map(wordIdentity)
     }));
     runStorageFailed = false;
   } catch { runStorageFailed = true; }
@@ -7185,8 +8669,7 @@ function readPracticeDraft() {
   if (practiceDrafts.has(scope)) return practiceDrafts.get(scope);
   try {
     const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY + scope));
-    if (draft || !practiceRun.inherited) return draft;
-    const legacy = JSON.parse(sessionStorage.getItem(DRAFT_KEY + OLD_BASIC_SCOPE));
+    const legacy = draft ?? (practiceRun.inherited && JSON.parse(sessionStorage.getItem(DRAFT_KEY + OLD_BASIC_SCOPE)));
     const position = practicePosition(practiceRun, legacy);
     if (position >= 0) return {...legacy, position, id:practiceRun.id, size:practiceRun.deck.length/2};
   } catch {}
@@ -7229,6 +8712,7 @@ function renderPracticeProgress() {
 }
 
 function completionTitle() {
+  if (activeUnits.length === 1 && activeUnits[0] === NEW_GROUP) return '新增词汇已完成';
   return !activeUnits.length ? '基础模式已完成' : activeUnits.length === 1 ? '该单元已经完成' : '所选单元全部完成';
 }
 function completionDetails() {
@@ -7258,7 +8742,7 @@ function finishPractice() {
 }
 
 function unitVocabulary(unit) {
-  return [...new Map(WORDS.filter(word => unitKeyOf(word) === unit).map(word => [wordSpelling(word), word])).values()];
+  return [...new Map(wordsForUnits([unit]).map(word => [wordSpelling(word), word])).values()];
 }
 
 function showUnitCompletion() {
@@ -8128,7 +9612,8 @@ function unitKeyOf(w){return w.u||'U3';}
 function formClue(word) {
   const clues = [];
   if (word.formHint) clues.push(word.formHint);
-  if (word.answers?.some(answer => !Learning.matches(answer,word,'listen'))) {
+  const variableLength = word.spellingVariants?.some(answer => answer.split(' ').length !== word.en.split(' ').length);
+  if (!variableLength && word.answers?.some(answer => !Learning.matches(answer,word,'listen'))) {
     const lengths = word.en.split(' ').map(part => part.length);
     clues.push(word.en[0].toUpperCase()+' 开头，'+lengths.join('·')+' 个字母');
   }
@@ -8141,9 +9626,13 @@ function renderQuestionText(kind = prefs.kind) {
   clue.textContent = listen ? '' : formClue(current);
   clue.hidden = !clue.textContent;
 }
-function unitLabel(key){return key==='TP'?'Test paper':'Unit '+key.replace(/^U/,'');}
-function allUnits(){return UNIT_ORDER.filter(u=>WORDS.some(w=>w.u===u));}
-function scopeWords(){return activeUnits.length?WORDS.filter(w=>activeUnits.includes(unitKeyOf(w))):courseWords;}
+function unitLabel(key){return key===NEW_GROUP?'新增':key==='TP'?'Test paper':'Unit '+key.replace(/^U/,'');}
+function allUnits(){
+  const units=UNIT_ORDER.filter(u=>WORDS.some(w=>w.u===u));
+  if (WORDS.some(inRelease)) units.unshift(NEW_GROUP);
+  return units;
+}
+function scopeWords(){return activeUnits.length?wordsForUnits(activeUnits):courseWords;}
 function draftUnits() {
   if (scopePicker === 'units') return allUnits().filter(unit => unitDraft.includes(unit));
   const units = allUnits().filter(isCourseUnit);
@@ -8193,6 +9682,15 @@ function buildUnitChips() {
     const button = node('button', unitLabel(unit), 'unit-chip');
     button.type = 'button';
     button.dataset.unit = unit;
+    if (unit === NEW_GROUP) {
+      const mark = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      mark.setAttribute('aria-hidden','true');
+      mark.setAttribute('viewBox','0 0 24 24');
+      mark.innerHTML = '<path d="M9.8 4.2c.9 5.4 2.3 7.1 7.7 8.2-5.4 1-6.8 2.7-7.7 8.2-.9-5.5-2.4-7.2-7.8-8.2 5.4-1.1 6.9-2.8 7.8-8.2Z" fill="currentColor"/><path d="M18.6 2.3v5.8m-2.9-2.9h5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>';
+      button.prepend(mark);
+      const sources = new Set(unitVocabulary(unit).map(unitKeyOf));
+      button.append(node('span','来自 '+sources.size+' 个单元','release-caption'));
+    }
     button.append(node('span', spellingCount(unitVocabulary(unit)) + ' 词', 'uc-count'));
     elUnitChips.append(button);
     if (isCourseUnit(unit)) for (const select of [elRangeFrom,elRangeTo]) select.add(new Option(unitLabel(unit),unit));
@@ -8209,7 +9707,7 @@ function renderScope() {
   $('unitsPane').hidden = byRange;
   $('rangePane').hidden = !byRange;
   $('scopeRule').textContent = byRange ? '区间只含正式单元，不含 Test paper。'
-    : '可多选。相同拼写只计一次，整组过关后统一提示。';
+    : '可多选。「新增」与各单元重合的词只计一次。';
   elRangeFrom.value = rangeStart;
   elRangeTo.value = rangeEnd;
   for (const button of elUnitChips.children) {
@@ -8231,8 +9729,9 @@ function renderScopePreview() {
     return;
   }
   const pending = units.join() !== activeUnits.join();
-  const count = spellingCount(WORDS.filter(word => units.includes(unitKeyOf(word))));
-  const run = pending ? restorePracticeRun([...units].sort().join(','), WORDS.filter(w => units.includes(unitKeyOf(w)))) : practiceRun;
+  const selectedWords = wordsForUnits(units);
+  const count = spellingCount(selectedWords);
+  const run = pending ? restorePracticeRun([...units].sort().join(','), selectedWords) : practiceRun;
   const hits = run === practiceRun ? runHits : scoreRun(run).hits;
   const passed = passedCount(hits);
   const label = passed === count ? '已完成' : pending ? '待应用' : '已应用';
@@ -9420,13 +10919,15 @@ loadPrefs();loadState();start(false,true);saveState();setInterval(updateClock,10
     groups.get(k).push(w);
   }
   const count=Math.round(groups.size*60/100), goal=Math.ceil(count*80/100), duration=10000;
+  const previousCount=Math.round(spellingCount(courseWords.filter(w=>!inRelease(w)))*60/100);
+  const limits=p=>({count:p.order.length,goal:Math.ceil(p.order.length*80/100)});
   const body=document.body, field=$('testAnswer'), submit=$('testSubmit'), next=$('testNext');
   const bar=$('testBar'), card=$('testCard'), dialog=$('testResultDialog');
   let paper=null, fallback=null, busy=false, timer=0, finishTurn=null, monotonicEnd=0;
   const isOpen=()=>body.classList.contains('taking-test');
   const wordAt=(p,i)=>bank.get(p.order[i]);
   const points=p=>p.responses.reduce((n,r)=>n+Number(r.result==='right'),0);
-  const scoreText=p=>points(p)+' / '+count;
+  const scoreText=p=>points(p)+' / '+p.order.length;
   function reserve(w,answers,meanings) {
     if(!w)return false;
     const keys=Learning.accepted(w), cn=normalize(w.cn);
@@ -9446,8 +10947,13 @@ loadPrefs();loadState();start(false,true);saveState();setInterval(updateClock,10
     return {id:newId(),epoch:state.epoch,order,responses:[],phase:'question',deadline:Date.now()+duration,hint:false};
   }
   function valid(p){
-    if(!p || p.epoch!==state.epoch || typeof p.id!=='string' || !/^[\w-]{8,80}$/.test(p.id)
-      || !Array.isArray(p.order)||p.order.length!==count||!Array.isArray(p.responses)||p.responses.length>count
+    if(!Array.isArray(p?.order))return false;
+    const legacy=p.order.length===previousCount;
+    if(legacy && p.order.some(k=>!bank.has(k)||inRelease(bank.get(k))))return false;
+    if(!legacy && p.order.length!==Math.round(groups.size*60/100))return false;
+    const {count,goal}=limits(p);
+    if(p.epoch!==state.epoch || typeof p.id!=='string' || !/^[\w-]{8,80}$/.test(p.id)
+      || !Array.isArray(p.responses)||p.responses.length>count
       || typeof p.hint!=='boolean'||!Number.isSafeInteger(p.deadline))return false;
     const n=p.responses.length, answers=new Set(), meanings=new Set();
     if(!p.responses.every(r=>r&&typeof r==='object'))return false;
@@ -9468,6 +10974,7 @@ loadPrefs();loadState();start(false,true);saveState();setInterval(updateClock,10
   function read(){
     const p=fallback?structuredClone(fallback):storeRead(paperKey);
     if(!valid(p))return null;
+    const {count,goal}=limits(p);
     // A v4 paper may already be past the pass threshold on upgrade.
     if(!p.loss&&ceiling(p)<goal&&p.responses.length<count&&p.phase==='feedback')p.loss='pending';
     return p;
@@ -9485,23 +10992,24 @@ loadPrefs();loadState();start(false,true);saveState();setInterval(updateClock,10
   function stamp(p){return p?[p.id,p.phase,p.responses.length,p.deadline,p.remainingMs||0,p.loss||''].join('/'):'none'}
   function refreshMenu(p){
     const live=p&&p.phase!=='summary';
-    $('startTest').textContent=live?(p.responses.length===count?'查看最后一题':'继续测试'):'开始测试';
+    const legacy = live && p.order.length!==count;
+    $('testRule').textContent = legacy
+      ? '上次的试卷共 '+p.order.length+' 题，答对 '+limits(p).goal+' 题合格。下一份试卷按新词库抽取 '+count+' 题。'
+      : ruleText;
+    $('startTest').textContent=live?(p.responses.length===p.order.length?'查看最后一题':'继续测试'):'开始测试';
     $('previousTest').hidden=!p||live;
     $('testResume').hidden=!p;
-    if(p?.phase==='paused')$('testResume').textContent='已暂停 · 第 '+(p.responses.length+1)+' / '+count+' 题';
+    if(p?.phase==='paused')$('testResume').textContent='已暂停 · 第 '+(p.responses.length+1)+' / '+p.order.length+' 题';
     else if(p?.loss==='abandoned')$('testResume').textContent='上次已放弃 · 已答 '+p.responses.length+' 题，答对 '+points(p)+' 题';
-    else if(p)$('testResume').textContent=live?'已答 '+p.responses.length+' / '+count+'，继续原试卷':'上次答对 '+scoreText(p)+(points(p)>=goal?' · 合格':' · 未合格');
+    else if(p)$('testResume').textContent=live?'已答 '+p.responses.length+' / '+p.order.length+'，继续原试卷':'上次答对 '+scoreText(p)+(points(p)>=limits(p).goal?' · 合格':' · 未合格');
   }
-  $('testRule').textContent='从 '+groups.size+' 个正式单元词中随机抽取 60%（'+count+' 题），答对 '+goal+' 题合格。不含 Test paper。';
+  const ruleText='从 '+groups.size+' 个正式单元词中随机抽取 60%（'+count+' 题），答对 '+goal+' 题合格。不含 Test paper。';
   $('testResultMascot').src=$('correctionLayer').querySelector('.correction-mascot').src;
-  $('testTotal').textContent=' / '+count;
-  $('testGoal').textContent='合格线 '+goal+' 题';
-  $('testProgress').setAttribute('aria-valuemax',count);
-  card.querySelector('.test-marker').style.left=goal/count*100+'%';
 const fail=$('testFailDialog');
   $('testFailMascot').src=$('testResultMascot').src;
-  const ceiling=p=>points(p)+count-p.responses.length;
+  const ceiling=p=>points(p)+p.order.length-p.responses.length;
   function updateDecision(p){
+    const {count,goal}=limits(p);
     if(p.loss!=='pending'){
       if(fail.open)fail.close();
       return;
@@ -9533,6 +11041,13 @@ const fail=$('testFailDialog');
   fail.addEventListener('cancel',e=>{e.preventDefault();decide('continue')});
 
   function meter(p,win=false){
+    const {count,goal}=limits(p);
+    if ($('testProgress').getAttribute('aria-valuemax')!==String(count)) {
+      $('testTotal').textContent=' / '+count;
+      $('testGoal').textContent='合格线 '+goal+' 题';
+      $('testProgress').setAttribute('aria-valuemax',count);
+      card.querySelector('.test-marker').style.left=goal/count*100+'%';
+    }
     const right=points(p),n=p.responses.length,need=goal-right;
     $('testIndex').textContent=p.phase==='summary'?'测试结束':'第 '+(p.phase==='feedback'?n:n+1)+' / '+count+' 题';
     $('testCorrect').textContent=right;
@@ -9594,7 +11109,7 @@ const fail=$('testFailDialog');
       stack.inert=true;
       card.classList.add('is-resting');
       $('testTimer').textContent=Math.ceil(p.remainingMs/1000)+' 秒';
-      $('testPauseInfo').textContent='第 '+(p.responses.length+1)+' / '+count+' 题　·　还剩 '+Math.ceil(p.remainingMs/1000)+' 秒';
+      $('testPauseInfo').textContent='第 '+(p.responses.length+1)+' / '+p.order.length+' 题　·　还剩 '+Math.ceil(p.remainingMs/1000)+' 秒';
       if(!rest.open)rest.showModal();
     }else{
       if(rest.open)rest.close();
@@ -9618,6 +11133,7 @@ const fail=$('testFailDialog');
     timer=setTimeout(tick,Math.min(85,Math.ceil(left%1000||1000)));
   }
   function render(p,win=false,focus=true){
+    const {count,goal}=limits(p);
     clearTimeout(timer);
     const previous=paper,changed=stamp(p)!==stamp(previous);
     paper=p;
@@ -9671,6 +11187,7 @@ const fail=$('testFailDialog');
     }
   }
   function summary(p){
+    const {count,goal}=limits(p);
     const n=points(p), passed=n>=goal, timeouts=p.responses.filter(r=>r.result==='timeout').length;
     const ended=p.loss==='abandoned',answered=p.responses.length;
     const rate=(n*100/answered).toFixed(1).replace(/\.0$/,'')+'%';
@@ -9728,6 +11245,7 @@ const fail=$('testFailDialog');
       const event={id:'test_'+p.id+'_'+i,key:Learning.key(w),source:'test',at,day:Learning.day(new Date(at)),
         kind:'meaning',hint:p.hint,heard:false,result};
       if(result==='right')event.target=Learning.matches(value,w,'listen');
+      const {count,goal}=limits(p);
       p.responses.push(response);
       p.phase='feedback';
       if(!p.loss&&p.responses.length<count&&ceiling(p)<goal)p.loss='pending';
@@ -9786,7 +11304,7 @@ const fail=$('testFailDialog');
     if(!isOpen()||paper.phase!=='feedback'||paper.loss==='pending')return;
     commit(p=>{
       if(p.loss==='pending')return;
-      if(p.responses.length===count){
+      if(p.responses.length===p.order.length){
         p.phase='summary';
         remember(p);render(p);scrollTo({top:0,behavior:'instant'});
         dialog.showModal();
